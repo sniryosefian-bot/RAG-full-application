@@ -135,4 +135,4 @@ To submit the indexed data:
 
 ## License
 
-This project is for educational purposes (university assignment).
+This project is for educational purposes.
