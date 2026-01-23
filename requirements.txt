@@ -1,0 +1,33 @@
+# =============================================================================
+# Local RAG Application - Requirements
+# =============================================================================
+# Install with: pip install -r requirements.txt
+# =============================================================================
+
+# UI Framework
+streamlit>=1.28.0
+
+# LangChain Core & Community
+langchain>=0.2.0
+langchain-community>=0.2.0
+langchain-core>=0.2.0
+langchain-huggingface>=0.0.3
+
+# Vector Database
+chromadb>=0.4.0
+
+# PDF Processing
+pypdf>=3.0.0
+
+# Embeddings (HuggingFace)
+sentence-transformers>=2.2.0
+
+# Additional dependencies (usually installed with above, but explicit for clarity)
+huggingface-hub>=0.19.0
+tokenizers>=0.15.0
+
+# =============================================================================
+# Note: Ollama must be installed separately
+# Download from: https://ollama.ai/
+# Then pull a model: ollama pull llama3
+# =============================================================================
