@@ -13,7 +13,6 @@ University Assignment
 """
 
 import os
-import shutil
 import tempfile
 import streamlit as st
 from langchain_community.document_loaders import PyPDFLoader
@@ -93,12 +92,27 @@ def initialize_embeddings():
 
 def clear_chroma_db():
     """
-    Clear the existing ChromaDB storage directory.
+    Remove all previously indexed chunks.
     Called when a new document is uploaded to replace the old one.
+
+    The collection is deleted through Chroma itself rather than by deleting
+    the CHROMA_PERSIST_DIR folder: Chroma keeps one open client per folder
+    for the whole process, so deleting the files underneath it leaves that
+    client writing to a database that no longer exists
+    ("attempt to write a readonly database").
     """
-    if os.path.exists(CHROMA_PERSIST_DIR):
-        shutil.rmtree(CHROMA_PERSIST_DIR)
+    vectorstore = st.session_state.get("vectorstore")
+    if vectorstore is None and os.path.isdir(CHROMA_PERSIST_DIR):
+        vectorstore = Chroma(
+            persist_directory=CHROMA_PERSIST_DIR,
+            embedding_function=st.session_state.embeddings
+        )
+
+    if vectorstore is not None:
+        vectorstore.delete_collection()
         st.sidebar.success("Previous vector store cleared.")
+
+    st.session_state.vectorstore = None
 
 
 def format_docs(docs):
@@ -191,10 +205,13 @@ def load_existing_vectorstore(embeddings):
         Chroma or None: Vector store if exists, None otherwise
     """
     if os.path.exists(CHROMA_PERSIST_DIR) and os.listdir(CHROMA_PERSIST_DIR):
-        return Chroma(
+        vectorstore = Chroma(
             persist_directory=CHROMA_PERSIST_DIR,
             embedding_function=embeddings
         )
+        # After "Clear All Data" the folder still exists but holds no chunks
+        if vectorstore._collection.count() > 0:
+            return vectorstore
     return None
 
 
