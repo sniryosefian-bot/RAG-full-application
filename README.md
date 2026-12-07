@@ -145,3 +145,7 @@ These were measured on an M1 with 8 GB RAM, over 8 documents (28 passages) and 3
 - **Scanned PDFs** have no text layer and need OCR first. They are reported as "No text found".
 - **PDF license.** PDF reading uses PyMuPDF, which is AGPL-3.0. If that is a problem for your organization, `rag/loaders.py::_load_pdf` is the only place to change. The reading-order repair in `rag/bidi.py` works with any extractor that gives glyph positions.
 - **Data location.** Everything is stored under `knowledge_base/` (see `KB_DIR`): original files, the registry and the vector index. Back up that folder to keep the knowledge base.
+
+## License
+
+This project is for educational purposes.
