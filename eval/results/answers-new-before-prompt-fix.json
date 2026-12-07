@@ -1,0 +1,384 @@
+{
+  "name": "answers-new",
+  "summary": {
+    "answerable_all_facts": 0.6470588235294118,
+    "answerable_fact_score": 0.6764705882352942,
+    "cited": 1.0,
+    "unanswerable_refused": 1.0,
+    "right_language": 0.8378378378378378,
+    "seconds_per_answer": null
+  },
+  "per_question": [
+    {
+      "id": "vpn-gateway",
+      "type": "direct",
+      "seconds": 35.80142378807068,
+      "answer": "השגיאה \"Gateway not responding\" מופיעה בדרך כלל כאשר רשת מקומית חוסמת את הפורטים הנדרשים. נסה את השלבים הבאים:\n\n1. ודא שאתה מחובר לאינטרנט: פתחו אתר כלשהו בדפדפן. [1]\n2. התנתקו והתחברו מחדש ל-GlobalProtect. [1]\n3. אם השגיאה חוזרת, נסו רשת אחרת (למשל נקודה חמה מהטלפון). אם ברשת האחרת החיבור עובד – הרשת המקומית חוסמת את פורט 443/UDP 4501. [1]\nאם השגיאה מופיעה בכל רשת, פתחו קריאה במוקד התמיכה בשלוחה 5555. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "vpn-mfa",
+      "type": "paraphrase",
+      "seconds": 14.545543909072876,
+      "answer": "1. בדקו שהשעון בטלפון מכוון לזמן אוטומטי [1].\n2. פתחו את אפליקציית Authenticator ידנית – לעיתים ההתראה ממתינה בתוך האפליקציה [1].",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "vpn-mac",
+      "type": "direct",
+      "seconds": 11.04866909980774,
+      "answer": "1. פתחו System Settings > Privacy & Security.\n2. גללו למטה ולחצו Allow ליד ההודעה על Palo Alto Networks.\n3. הפעילו מחדש את GlobalProtect. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "vpn-slow",
+      "type": "paraphrase",
+      "seconds": 14.217262983322144,
+      "answer": "אני מצטער, לא מצאתי במאגר הידע מידע על כך. \n\nעם זאת, בהתבסס על המידע ב-[4], ניתן לנסות את הפעולות הבאות:\n\n1. לחצו על סמל הרשת, לחצו ימני על Corp-WiFi ובחרו Forget.\n2. התחברו מחדש ל-Corp-WiFi.\n3. אם הבעיה נמשכת, ייתכן שתוקף התעודה במחשב פג. חברו את המחשב לכבל רשת והריצו בשורת הפקודה: `gpupdate /force`\n4. הפעילו מחדש את המחשב ונסו שוב.",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "vpn-809",
+      "type": "error_code",
+      "seconds": 9.19217824935913,
+      "answer": "השגיאה 809 מופיעה רק בחיבור ה-VPN הישן המובנה של Windows (L2TP), שאינו נתמך עוד. יש להסיר את החיבור הישן ולהשתמש ב-GlobalProtect בלבד. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "vpn-nord",
+      "type": "paraphrase",
+      "seconds": 8.911867141723633,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. [3] מציין: \"אין להפעיל VPN אישי (כגון NordVPN) במקביל ל-GlobalProtect – הדבר גורם לניתוקים.\"",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "pw-reset",
+      "type": "direct",
+      "seconds": 12.246114015579224,
+      "answer": "כדי לאפס את הסיסמה, בצע את השלבים הבאים:\n\n1.  היכנסו לפורטל https://reset.example.co.il [1]\n2.  הזינו את שם המשתמש שלכם (למשל israel.israeli) [1]\n3.  אשרו את הזהות באמצעות Authenticator או קוד SMS לטלפון הרשום [1]\n4.  בחרו סיסמה חדשה לפי המדיניות [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "pw-locked",
+      "type": "paraphrase",
+      "seconds": 14.092296361923218,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. הסיבה הנפוצה לנעילות חוזרות היא סיסמה ישנה ששמורה בטלפון או בכונן רשת ממופה. עדכנו את הסיסמה בטלפון מיד לאחר שינוי. אם החשבון ננעל שוב ושוב, פתחו קריאה במוקד התמיכה בשלוחה 5555 ובקשו בדיקת מקור הנעילות. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "pw-length",
+      "type": "direct",
+      "seconds": 9.933600902557373,
+      "answer": "אורך מינימלי: 14 תווים. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "pw-newphone",
+      "type": "paraphrase",
+      "seconds": 14.422477960586548,
+      "answer": "אם יש לך מכשיר נייד חדש, יש לעדכן את Authenticator.\n\n1. היכנסו ל-https://mysignins.example.co.il/security-info [1]\n2. לחצו \"Add sign-in method\" ובחרו Authenticator app [5]\n3. סרקו את קוד ה-QR באפליקציה בטלפון החדש [5]\n4. מחקו את הטלפון הישן מהרשימה. [5]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "pw-expiry-en",
+      "type": "english_to_hebrew",
+      "seconds": 11.482150793075562,
+      "answer": "הסיסמה פגה כל 90 יום. התראה נשלחת בדוא\"ל 10 ימים לפני התפוגה. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": false
+    },
+    {
+      "id": "pw-laptop-remote",
+      "type": "paraphrase",
+      "seconds": 13.982853174209595,
+      "answer": "לא מצאתי במאגר הידע מידע על כך.\n\nהנה השלבים לביצוע איפוס סיסמה עצמאי:\n\n1.  היכנסו לפורטל https://reset.example.co.il\n2.  הזינו את שם המשתמש (למשל israel.israeli).\n3.  אשרו את הזהות באמצעות Authenticator או קוד SMS לטלפון הרשום.\n4.  בחרו סיסמה חדשה לפי המדיניות.\n\nלאחר האיפוס, במחשב נייד שמחוץ למשרד: התחברו ל-VPN עם הסיסמה החדשה, ואז נעלו את המחשב (Win+L) ופתחו אותו מחדש עם הסיסמה החדשה – כך הסיסמה מתעדכנת גם במחשב. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "print-add",
+      "type": "direct",
+      "seconds": 479.32899594306946,
+      "answer": "1. לחצו Win+R והקלידו `\\\\print01.example.co.il` [1]\n2. לחצו פעמיים על המדפסת של הקומה שלכם (למשל Floor3-HP). [1]\n3. ההתקנה מתבצעת אוטומטית. אין צורך בהרשאות מנהל. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "print-49",
+      "type": "error_code",
+      "seconds": 490.91542506217957,
+      "answer": "שגיאה 49.4C02 היא שגיאת קושחה שנגרמת בדרך כלל ממסמך פגום בתור ההדפסה.\n\n1. כבו את המדפסת בכפתור ההפעלה.\n2. בטלו במחשב את כל העבודות בתור ההדפסה.\n3. הדליקו את המדפסת אחרי 60 שניות.\n4. אם השגיאה חוזרת – שמרו את המסמך כ-PDF והדפיסו אותו מחדש. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "print-followme",
+      "type": "paraphrase",
+      "seconds": 1921.365846157074,
+      "answer": "אוקיי, בוא ננסה לפתור את זה.\n\n1. בדוק אם יש הודעת שגיאה על המדפסת עצמה [3].\n2. בדוק אם יש נייר תקוע במדפסת [3].\n3. בדוק אם יש טונר נגמר [3].\n\nאם כל אלה בסדר, אנא ספק את שם המדפסת שלך [5].",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "print-toner-en",
+      "type": "english_to_hebrew",
+      "seconds": 3752.946883916855,
+      "answer": "טונרים חלופיים נמצאים בארון שליד המדפסת. אם אין טונר בארון, הזמינו דרך ServiceNow: \"הזמנת ציוד מתכלה\". [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": false
+    },
+    {
+      "id": "outlook-stuck",
+      "type": "direct",
+      "seconds": 1161.7192361354828,
+      "answer": "נסו את השלבים הבאים:\n\n1. סגרו את Outlook. אם הוא לא נסגר, סיימו את התהליך OUTLOOK.EXE במנהל המשימות [1].\n2. הפעילו את Outlook במצב בטוח: לחצו Win+R והקלידו outlook.exe /safe [1].\n3. אם Outlook נפתח במצב בטוח, אחד התוספים (Add-ins) גורם לבעיה. היכנסו ל-File > Options > Add-ins ובטלו את התוספים אחד-אחד [1].\n",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "outlook-full",
+      "type": "paraphrase",
+      "seconds": 2786.6263270378113,
+      "answer": "1. בדוק את גודל תיבת הדואר שלך. אם הוא מגיע ל-49GB, נשלחת התראה. [1]\n2. רוקן את תיקיית Deleted Items. [1]\n3. מחק הודעות עם קבצים מצורפים גדולים. ניתן לסנן לפי גודל בחיפוש: size:>10MB. [1]\n4. אם הבעיה נמשכת, בנה מחדש את קובץ ה-OST. סגרו את Outlook, ומחקו את הקובץ שנמצא בתיקייה %localappdata%\\Microsoft\\Outlook וסיומתו .ost. בפתיחה הבאה Outlook יוריד מחדש את כל הדואר מהשרת. [1]",
+      "facts": 0.5,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "outlook-attach",
+      "type": "paraphrase",
+      "seconds": 212.86032700538635,
+      "answer": "הגודל המקסימלי של קובץ מצורף הוא 25MB [1].",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "outlook-forward",
+      "type": "direct",
+      "seconds": 2949.060413122177,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. [1] מגביל העברה אוטומטית לכתובת חיצונית לחסימה.",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "wifi-cert",
+      "type": "paraphrase",
+      "seconds": 1547.8624122142792,
+      "answer": "האם אתה משתמש במחשב ארגוני? [1]\n",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "wifi-guest",
+      "type": "direct",
+      "seconds": 2625.7581329345703,
+      "answer": "הסיסמה לרשת האורחים מתחלפת כל יום בחצות ומוצגת בדלפק הקבלה [1].",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "wifi-phone",
+      "type": "paraphrase",
+      "seconds": 1999.8227789402008,
+      "answer": "לא מצאתי במאגר הידע מידע על כך.\nלפי [1], רשת אלחוטית במשרדים, טלפונים פרטיים אינם יכולים להתחבר ל-Corp-WiFi.",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "teams-cache-he",
+      "type": "hebrew_to_english",
+      "seconds": 1660.1012301445007,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. \nנסה את השלבים הבאים:\n1. סגרו את Outlook.\n2. מחקו את הקובץ שנמצא בתיקייה %localappdata%\\Microsoft\\Outlook וסיומתו .ost.\n3. בפתיחה הבאה Outlook יוריד מחדש את כל הדואר מהשרת. [4]",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "teams-camera",
+      "type": "direct",
+      "seconds": 1086.927700996399,
+      "answer": "בסדר, בוא ננסה לפתור את הבעיה. הנה השלבים:\n\n1. סגור אפליקציות אחרות שעלולות להשתמש במצלמה (Zoom, אפליקציית מצלמת Windows, טביעת דף בדפדפן). [1]\n2. ב-Teams, פתח הגדרות > התקנים ובחר את המצלמה הנכונה מרשימה. [1]\n3. בחלון הגדרות הפרטיות של Windows, ודא ש-\"אפשר למחשבים שולחניים לגשת למצלמה\" מופעל. [1]\n",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": true,
+      "right_language": false
+    },
+    {
+      "id": "teams-echo",
+      "type": "paraphrase",
+      "seconds": 1958.1028730869293,
+      "answer": "יש להודיע למשתתפים שאינם מדברים לבטל את ההפעלה של רמקול הלפטופ שלהם [1].\nהשתמש באוזניות; ניתן להזמין אוזניות של החברה בקטלוג ServiceNow תחת \"אביזרים\" [1].\nאם אחרים שומעים אותך רובוטי או נקטע, כבה את המצלמה כדי לשחרר רוחב פס [1].",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": true,
+      "right_language": false
+    },
+    {
+      "id": "dock-screens",
+      "type": "paraphrase",
+      "seconds": 2111.113538980484,
+      "answer": "1. ודאו שכבל ה-USB-C של תחנת העגינה מחובר ליציאה עם סמל הברק או ה-DisplayPort במחשב [2].\n2. נתקו את תחנת העגינה מהחשמל ל-30 שניות וחברו מחדש [2].\n3. לחצו Win+P ובחרו Extend [2].",
+      "facts": 0.5,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "dock-battery",
+      "type": "paraphrase",
+      "seconds": 2159.8271310329437,
+      "answer": "האם המקלדת נפוחה? אם כן, יש להחליף אותה מיידית.\n1. הפסיקו מיד להשתמש במחשב ונתקו אותו מהחשמל.\n2. אל תנסו לפתוח את המחשב או ללחוץ עליו.\n3. הביאו את המחשב לעמדת התמיכה בקומה 2 להחלפה מיידית. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "sw-python",
+      "type": "direct",
+      "seconds": 3284.891607761383,
+      "answer": "התקינו את פייתון כך:\n\n1. לחצו על Start והקלידו Software Center.\n2. חפשו את התוכנה (למשל \"Python 3.12\" או \"Visual Studio Code\").\n3. לחצו Install. אין צורך בהרשאות מנהל. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "sw-admin",
+      "type": "paraphrase",
+      "seconds": 1404.6692962646484,
+      "answer": "1. לחצו ימנית על קובץ ההתקנה, בחרו Run as administrator, ומלאו סיבה [1].",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "sw-error",
+      "type": "error_code",
+      "seconds": 3607.5756611824036,
+      "answer": "השגיאה 0x87D00607 מופיעה ב-Software Center כאשר המחשב לא מצליח להוריד את קבצי ההתקנה. התחברו לרשת הארגונית (במשרד או דרך VPN) והמתינו 15 דקות לפני ניסיון נוסף. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "sw-anydesk",
+      "type": "paraphrase",
+      "seconds": 2683.312290906906,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. תוכנות שליטה מרחוק שאינן מאושרות, כגון AnyDesk, אסור להתקין [1]. לשליטה מרחוק על ידי התמיכה משתמשים ב-Quick Assist בלבד.",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": false
+    },
+    {
+      "id": "followup-vpn",
+      "type": "followup",
+      "seconds": 4585.291444063187,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. אם השגיאה מופיעה בכל רשת, פתחו קריאה במוקד התמיכה בשלוחה 5555. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "followup-print",
+      "type": "followup",
+      "seconds": 635.769534111023,
+      "answer": "שמרו את המסמך כ-PDF והדפיסו אותו מחדש. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "none-salary",
+      "type": "unanswerable",
+      "seconds": 1991.2891738414764,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. אנא פתחו קריאה במוקד התמיכה בשלוחה 5555 ובקשו בדיקת מקור הנעילות.",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": null,
+      "right_language": true
+    },
+    {
+      "id": "none-excel",
+      "type": "unanswerable",
+      "seconds": 3974.7539830207825,
+      "answer": "לא מצאתי במאגר הידע מידע על כך.",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": null,
+      "right_language": true
+    },
+    {
+      "id": "none-parking",
+      "type": "unanswerable",
+      "seconds": 3011.5803236961365,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. \n",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": null,
+      "right_language": false
+    }
+  ],
+  "note": "Timings not meaningful: the machine slept during this run."
+}

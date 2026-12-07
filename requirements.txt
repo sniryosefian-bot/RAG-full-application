@@ -1,33 +1,29 @@
-# =============================================================================
-# Local RAG Application - Requirements
-# =============================================================================
 # Install with: pip install -r requirements.txt
-# =============================================================================
+# The LLM runs separately: Ollama locally (https://ollama.com, then `ollama pull gemma3:4b`)
+# or any OpenAI-compatible endpoint set in .env.
 
-# UI Framework
-streamlit>=1.28.0
+# UI
+streamlit==1.53.1
 
-# LangChain Core & Community
-langchain>=0.2.0
-langchain-community>=0.2.0
-langchain-core>=0.2.0
-langchain-huggingface>=0.0.3
+# Orchestration and the LLM client (OpenAI-compatible)
+langchain-core==1.2.7
+langchain-text-splitters==1.1.0
+langchain-openai==1.8.6
+python-dotenv==1.2.1
 
-# Vector Database
-chromadb>=0.4.0
+# Vector store and keyword search
+chromadb==1.4.1
+rank-bm25==0.2.2
 
-# PDF Processing
-pypdf>=3.0.0
+# Local models (embeddings and reranker)
+torch==2.10.0
+transformers==4.57.6
+sentence-transformers==5.2.2
 
-# Embeddings (HuggingFace)
-sentence-transformers>=2.2.0
+# Document loading
+pymupdf==2.2          # PDF (note: AGPL-3.0 license)
+python-docx==1.2.0    # Word
+markdownify==1.2.4    # HTML
 
-# Additional dependencies (usually installed with above, but explicit for clarity)
-huggingface-hub>=0.19.0
-tokenizers>=0.15.0
-
-# =============================================================================
-# Note: Ollama must be installed separately
-# Download from: https://ollama.ai/
-# Then pull a model: ollama pull llama3
-# =============================================================================
+# Evaluation
+numpy==2.4.1

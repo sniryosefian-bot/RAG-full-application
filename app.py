@@ -1,529 +1,244 @@
 """
-Local RAG (Retrieval-Augmented Generation) Application
-======================================================
-A full-stack local RAG application using:
-- Streamlit for UI
-- LangChain for orchestration
-- ChromaDB for vector storage
-- HuggingFace Embeddings (all-MiniLM-L6-v2)
-- Ollama for local LLM inference
+Troubleshooting assistant over the organization's knowledge base.
 
-Author: [Your Name]
-University Assignment
+Streamlit UI on top of the `rag` package:
+- a persistent, multi-document knowledge base (PDF, Word, HTML, Markdown, text)
+- hybrid search (meaning + exact keywords) with a reranker
+- conversation memory, streamed answers with numbered citations
+- Hebrew and English, right-to-left aware
+
+Run with:  streamlit run app.py
+Settings (models, LLM endpoint, ...) come from environment variables / .env;
+see .env.example.
 """
 
-import os
+import re
 import tempfile
+from pathlib import Path
+
 import streamlit as st
-from langchain_community.document_loaders import PyPDFLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_community.vectorstores import Chroma
-from langchain_community.chat_models import ChatOllama
-from langchain_core.prompts import PromptTemplate
-from langchain_core.messages import HumanMessage, AIMessage
-from langchain_core.output_parsers import StrOutputParser
-from langchain_core.runnables import RunnablePassthrough
 
-# =============================================================================
-# CONFIGURATION
-# =============================================================================
+from rag.config import Settings
+from rag.llm import question_language
+from rag.loaders import SUPPORTED_EXTENSIONS
+from rag.pipeline import Assistant
 
-# Directory for persistent ChromaDB storage
-CHROMA_PERSIST_DIR = "./chroma_db"
+st.set_page_config(page_title="Troubleshooting Assistant", page_icon="🛠️", layout="wide")
 
-# Embedding model configuration
-EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"
-
-# Text splitting configuration
-CHUNK_SIZE = 1000
-CHUNK_OVERLAP = 200
-
-# Number of documents to retrieve
-TOP_K_RESULTS = 3
-
-# Available Ollama models (user can also type custom)
-DEFAULT_OLLAMA_MODELS = ["llama3", "mistral", "llama2", "codellama", "phi"]
-
-# =============================================================================
-# PROMPT TEMPLATE
-# =============================================================================
-# This prompt strictly constrains the LLM to answer ONLY from the provided context
-# to prevent hallucination
-
-RAG_PROMPT_TEMPLATE = """You are a helpful assistant for question-answering tasks.
-Use ONLY the following pieces of retrieved context to answer the question.
-If the answer is not found in the context, you MUST respond exactly with:
-"I cannot answer this based on the provided document."
-
-Do NOT use any prior knowledge. Do NOT make up information.
-Be concise and direct in your answer.
-
-Context:
-{context}
-
-Question: {question}
-
-Answer:"""
-
-RAG_PROMPT = PromptTemplate(
-    template=RAG_PROMPT_TEMPLATE,
-    input_variables=["context", "question"]
+# Each paragraph takes its direction from its own first letters, so Hebrew
+# answers read right-to-left and English ones left-to-right, also when mixed.
+st.markdown(
+    """
+    <style>
+    [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li,
+    [data-testid="stChatMessage"] h1, [data-testid="stChatMessage"] h2, [data-testid="stChatMessage"] h3,
+    [data-testid="stExpander"] p, [data-testid="stSidebar"] p, [data-testid="stSidebar"] li,
+    [data-testid="stChatInput"] textarea, .stCaption {
+        unicode-bidi: plaintext;
+        text-align: start;
+    }
+    [data-testid="stChatMessage"] ol, [data-testid="stChatMessage"] ul { padding-inline-start: 1.5em; }
+    [data-testid="stChatMessage"] code { direction: ltr; unicode-bidi: isolate; }
+    /* Containers keyed "rtl-..." hold Hebrew content: lists and alignment run right-to-left. */
+    [class*="st-key-rtl-"] { direction: rtl; }
+    [class*="st-key-ltr-"] { direction: ltr; }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
 
-# =============================================================================
-# HELPER FUNCTIONS
-# =============================================================================
+@st.cache_resource(show_spinner="Loading models… (the first run takes a minute)")
+def get_assistant():
+    return Assistant(Settings())
 
-def initialize_embeddings():
+
+def add_uploads(assistant, uploads):
+    progress = st.progress(0.0)
+    status = st.empty()
+    for n, upload in enumerate(uploads):
+        suffix = Path(upload.name).suffix
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
+            tmp.write(upload.getvalue())
+            tmp_path = Path(tmp.name)
+
+        def report(message, fraction, n=n, name=upload.name):
+            status.caption(f"{name}: {message}")
+            progress.progress(min(1.0, (n + fraction) / len(uploads)))
+
+        try:
+            _, is_new = assistant.add_file(tmp_path, upload.name, progress=report)
+            if is_new:
+                st.success(f"Added: {upload.name}")
+            else:
+                st.info(f"Already in the knowledge base: {upload.name}")
+        except Exception as error:  # show the reason and continue with the next file
+            st.error(f"{upload.name}: {error}")
+        finally:
+            tmp_path.unlink(missing_ok=True)
+    progress.empty()
+    status.empty()
+
+
+RLM = "\u200f"  # invisible right-to-left mark
+
+
+def direction(text):
+    return "rtl" if question_language(text) == "Hebrew" else "ltr"
+
+
+def anchor_citations(text):
     """
-    Initialize HuggingFace embeddings model.
-    Uses all-MiniLM-L6-v2 which is lightweight and runs locally.
-    
-    Note: First run will download the model (~90MB).
+    In Hebrew text, a citation right after an English word ("ל-GlobalProtect. [1]")
+    gets pulled into the English run by the bidi algorithm and shows up mid-line.
+    A right-to-left mark before each "[" keeps citations with the Hebrew text.
     """
-    return HuggingFaceEmbeddings(
-        model_name=EMBEDDING_MODEL_NAME,
-        model_kwargs={'device': 'cpu'},  # Use 'cuda' if GPU available
-        encode_kwargs={'normalize_embeddings': True}
-    )
+    return text.replace("[", RLM + "[")
 
 
-def clear_chroma_db():
-    """
-    Remove all previously indexed chunks.
-    Called when a new document is uploaded to replace the old one.
-
-    The collection is deleted through Chroma itself rather than by deleting
-    the CHROMA_PERSIST_DIR folder: Chroma keeps one open client per folder
-    for the whole process, so deleting the files underneath it leaves that
-    client writing to a database that no longer exists
-    ("attempt to write a readonly database").
-    """
-    vectorstore = st.session_state.get("vectorstore")
-    if vectorstore is None and os.path.isdir(CHROMA_PERSIST_DIR):
-        vectorstore = Chroma(
-            persist_directory=CHROMA_PERSIST_DIR,
-            embedding_function=st.session_state.embeddings
-        )
-
-    if vectorstore is not None:
-        vectorstore.delete_collection()
-        st.sidebar.success("Previous vector store cleared.")
-
-    st.session_state.vectorstore = None
+def show_markdown(text, key):
+    """Markdown in a container whose direction follows the text's language."""
+    rtl = direction(text) == "rtl"
+    with st.container(key=f"{'rtl' if rtl else 'ltr'}-{key}"):
+        st.markdown(anchor_citations(text) if rtl else text)
 
 
-def format_docs(docs):
-    """
-    Format retrieved documents into a single string for the prompt context.
-    """
-    return "\n\n---\n\n".join(doc.page_content for doc in docs)
+def render_sources(passages, search_queries=None, show_scores=False, key="sources"):
+    if not passages:
+        return
+    with st.expander(f"📖 Sources ({len(passages)})"):
+        if search_queries:
+            st.caption("Searched for: " + " · ".join(search_queries))
+        for n, p in enumerate(passages, start=1):
+            location = " › ".join(x for x in (p["title"], p["section"]) if x)
+            page = f" · page {p['page']}" if p.get("page") else ""
+            # Reranker scores are probabilities; without it the score is an internal rank value.
+            score = f" · relevance {p['score']:.2f}" if show_scores else ""
+            # Passage headings become bold lines so they don't dwarf the answer.
+            body = re.sub(r"^#{1,6}\s*(.+)$", r"**\1**", p["text"], flags=re.MULTILINE)
+            show_markdown(f"**[{n}] {location}**{page}  \n`{p['filename']}`{score}\n\n{body}", f"{key}-{n}")
+            st.divider()
 
 
-# =============================================================================
-# INGESTION PIPELINE
-# =============================================================================
-# This section handles: PDF loading → Text splitting → Embedding → Vector storage
+def sidebar(assistant):
+    kb = assistant.kb
+    settings = assistant.settings
+    with st.sidebar:
+        st.header("📚 Knowledge base")
+        with st.form("upload", clear_on_submit=True):
+            uploads = st.file_uploader(
+                "Add documents",
+                type=[e.lstrip(".") for e in sorted(SUPPORTED_EXTENSIONS)],
+                accept_multiple_files=True,
+            )
+            if st.form_submit_button("➕ Add to knowledge base", type="primary") and uploads:
+                add_uploads(assistant, uploads)
 
-def ingest_document(uploaded_file, embeddings):
-    """
-    INGESTION PROCESS:
-    1. Save uploaded PDF to a temporary file (PyPDFLoader requires file path)
-    2. Load PDF and extract text from all pages
-    3. Split text into chunks using RecursiveCharacterTextSplitter
-    4. Generate embeddings for each chunk using HuggingFace model
-    5. Store vectors in ChromaDB with disk persistence
-    
-    Args:
-        uploaded_file: Streamlit UploadedFile object
-        embeddings: HuggingFace embeddings model instance
-        
-    Returns:
-        Chroma: Vector store instance with indexed documents
-    """
-    
-    # Step 1: Save uploaded file temporarily
-    # PyPDFLoader requires a file path, not a file object
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
-        tmp_file.write(uploaded_file.getvalue())
-        tmp_path = tmp_file.name
-    
-    try:
-        # Step 2: Load PDF using PyPDFLoader
-        # This extracts text from each page of the PDF
-        st.sidebar.info("📄 Loading PDF...")
-        loader = PyPDFLoader(tmp_path)
-        documents = loader.load()
-        
-        if not documents:
-            st.sidebar.error("No content could be extracted from the PDF.")
-            return None
-            
-        st.sidebar.info(f"📑 Loaded {len(documents)} page(s)")
-        
-        # Step 3: Split documents into chunks
-        # RecursiveCharacterTextSplitter tries to split on natural boundaries
-        # (paragraphs, sentences, words) while respecting chunk size
-        st.sidebar.info("✂️ Splitting into chunks...")
-        text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=CHUNK_SIZE,
-            chunk_overlap=CHUNK_OVERLAP,
-            length_function=len,
-            separators=["\n\n", "\n", " ", ""]  # Priority order for splitting
-        )
-        chunks = text_splitter.split_documents(documents)
-        st.sidebar.info(f"📦 Created {len(chunks)} chunks")
-        
-        # Step 4 & 5: Create embeddings and store in ChromaDB
-        # Chroma.from_documents handles both embedding generation and storage
-        st.sidebar.info("🧠 Generating embeddings and storing in ChromaDB...")
-        vectorstore = Chroma.from_documents(
-            documents=chunks,
-            embedding=embeddings,
-            persist_directory=CHROMA_PERSIST_DIR
-        )
-        
-        st.sidebar.success(f"✅ Successfully indexed {len(chunks)} chunks!")
-        return vectorstore
-        
-    finally:
-        # Clean up temporary file
-        os.unlink(tmp_path)
+        # Read after the upload above, so new documents show up right away.
+        documents = kb.documents()
+        st.caption(f"{len(documents)} documents · {kb.chunk_count()} passages")
 
+        missing = kb.missing_documents()
+        if missing:
+            st.warning(
+                f"{len(missing)} documents aren't indexed with the current embedding model "
+                f"({settings.embedding_model}). Re-index to search them."
+            )
+            if st.button("🔄 Re-index now", type="primary"):
+                bar = st.progress(0.0)
+                kb.reindex_missing(llm=assistant.precise_llm, progress=lambda m, f: bar.progress(f, text=m))
+                st.rerun()
 
-def load_existing_vectorstore(embeddings):
-    """
-    Load an existing ChromaDB vector store from disk.
-    Used when the app restarts but data was previously indexed.
-    
-    Args:
-        embeddings: HuggingFace embeddings model instance
-        
-    Returns:
-        Chroma or None: Vector store if exists, None otherwise
-    """
-    if os.path.exists(CHROMA_PERSIST_DIR) and os.listdir(CHROMA_PERSIST_DIR):
-        vectorstore = Chroma(
-            persist_directory=CHROMA_PERSIST_DIR,
-            embedding_function=embeddings
-        )
-        # After "Clear All Data" the folder still exists but holds no chunks
-        if vectorstore._collection.count() > 0:
-            return vectorstore
-    return None
+        if documents:
+            with st.expander("Documents"):
+                for doc in documents:
+                    left, right = st.columns([5, 1])
+                    left.markdown(f"**{doc['title']}**  \n`{doc['filename']}` · {doc['chunks']} passages")
+                    if right.button("🗑️", key=f"del-{doc['doc_id']}", help="Remove from the knowledge base"):
+                        kb.delete(doc["doc_id"])
+                        st.rerun()
 
+        st.divider()
+        if st.button("🧹 New conversation"):
+            st.session_state.messages = []
+            st.rerun()
 
-# =============================================================================
-# RETRIEVAL AND GENERATION PIPELINE
-# =============================================================================
-# This section handles: Query → Retrieval → Context building → LLM generation
+        with st.expander("⚙️ Configuration"):
+            st.markdown(
+                f"- **LLM:** `{settings.llm_model}` at `{settings.llm_base_url}`\n"
+                f"- **Embeddings:** `{settings.embedding_model}`\n"
+                f"- **Reranker:** `{settings.reranker_model if settings.rerank_enabled else 'off'}`\n"
+                f"- **Search:** {'hybrid (meaning + keywords)' if settings.hybrid_search else 'vector only'}"
+                f"{', bilingual' if settings.bilingual_search else ''}, "
+                f"{settings.candidates_k} candidates → top {settings.top_k}\n"
+                f"- **Contextual chunks:** {'on' if settings.contextual_chunks else 'off'}\n"
+                f"- **Storage:** `{settings.kb_dir}`"
+            )
+            st.caption("Change these in the .env file and restart the app.")
 
-def get_rag_chain(vectorstore, llm):
-    """
-    RETRIEVAL PROCESS:
-    1. User asks a question
-    2. Question is embedded and compared against stored vectors
-    3. Top K most similar chunks are retrieved
-    4. Retrieved chunks form the "context" for the LLM
-    5. LLM generates answer constrained to the context
-    
-    Args:
-        vectorstore: ChromaDB vector store with indexed documents
-        llm: ChatOllama LLM instance
-        
-    Returns:
-        Chain: LangChain RAG chain for question answering
-    """
-    # Create retriever that fetches top K relevant documents
-    retriever = vectorstore.as_retriever(
-        search_type="similarity",
-        search_kwargs={"k": TOP_K_RESULTS}
-    )
-    
-    # Build the RAG chain using LangChain Expression Language (LCEL)
-    # This chain: retrieves docs → formats them → builds prompt → calls LLM
-    rag_chain = (
-        {
-            "context": retriever | format_docs,
-            "question": RunnablePassthrough()
-        }
-        | RAG_PROMPT
-        | llm
-        | StrOutputParser()
-    )
-    
-    return rag_chain, retriever
-
-
-def get_response_with_sources(question, vectorstore, llm):
-    """
-    Get answer to question along with source documents.
-    
-    Args:
-        question: User's question string
-        vectorstore: ChromaDB vector store
-        llm: ChatOllama LLM instance
-        
-    Returns:
-        tuple: (answer string, list of source documents)
-    """
-    # Get the RAG chain and retriever
-    rag_chain, retriever = get_rag_chain(vectorstore, llm)
-    
-    # Retrieve source documents for display
-    source_docs = retriever.invoke(question)
-    
-    # Generate answer using the RAG chain
-    answer = rag_chain.invoke(question)
-    
-    return answer, source_docs
-
-
-# =============================================================================
-# STREAMLIT UI
-# =============================================================================
 
 def main():
-    """Main Streamlit application."""
-    
-    # Page configuration
-    st.set_page_config(
-        page_title="Local RAG Application",
-        page_icon="📚",
-        layout="wide"
-    )
-    
-    st.title("📚 Local RAG Application")
-    st.markdown("*Upload a PDF and ask questions - powered by local LLMs*")
-    
-    # -------------------------------------------------------------------------
-    # Initialize Session State
-    # -------------------------------------------------------------------------
-    # Session state persists across Streamlit reruns
-    
-    if "chat_history" not in st.session_state:
-        st.session_state.chat_history = []
-    
-    if "vectorstore" not in st.session_state:
-        st.session_state.vectorstore = None
-    
-    if "embeddings" not in st.session_state:
-        # Initialize embeddings once and reuse
-        with st.spinner("Loading embedding model... (first time may download ~90MB)"):
-            st.session_state.embeddings = initialize_embeddings()
-    
-    if "current_file" not in st.session_state:
-        st.session_state.current_file = None
-    
-    # -------------------------------------------------------------------------
-    # Sidebar: Configuration and File Upload
-    # -------------------------------------------------------------------------
-    
-    with st.sidebar:
-        st.header("⚙️ Configuration")
-        
-        # Ollama model selection
-        st.subheader("🤖 LLM Model")
-        model_option = st.selectbox(
-            "Select Ollama Model:",
-            options=DEFAULT_OLLAMA_MODELS,
-            index=0,
-            help="Make sure this model is pulled in Ollama"
-        )
-        
-        custom_model = st.text_input(
-            "Or enter custom model name:",
-            placeholder="e.g., llama3:70b",
-            help="Type a model name if not in the list above"
-        )
-        
-        # Use custom model if provided, otherwise use selected
-        selected_model = custom_model if custom_model else model_option
-        
-        # Initialize LLM
+    assistant = get_assistant()
+    sidebar(assistant)
+
+    st.title("🛠️ Troubleshooting Assistant")
+    st.caption("Ask about a technical problem in Hebrew or English. Answers come only from the knowledge base, with sources.")
+
+    show_scores = assistant.reranker is not None
+
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+
+    if not st.session_state.messages:
+        if assistant.kb.chunk_count() == 0:
+            st.info("The knowledge base is empty. Add documents from the sidebar to get started.")
+        else:
+            show_markdown("למשל: ה-VPN לא מתחבר מהבית", "example-he")
+            show_markdown("For example: Outlook is stuck on Loading Profile", "example-en")
+
+    for i, message in enumerate(st.session_state.messages):
+        with st.chat_message(message["role"]):
+            show_markdown(message["content"], f"message-{i}")
+            if message["role"] == "assistant":
+                render_sources(message.get("sources"), message.get("search_queries"), show_scores, f"sources-{i}")
+
+    question = st.chat_input("Describe the problem… / תארו את התקלה…")
+    if not question:
+        return
+
+    if assistant.kb.chunk_count() == 0:
+        st.warning("Add documents to the knowledge base first.")
+        return
+
+    history = [{"role": m["role"], "content": m["content"]} for m in st.session_state.messages]
+    with st.chat_message("user"):
+        show_markdown(question, "new-question")
+
+    with st.chat_message("assistant"):
         try:
-            llm = ChatOllama(
-                model=selected_model,
-                temperature=0,  # Deterministic outputs for consistency
-            )
-            st.success(f"✅ Using model: `{selected_model}`")
-        except Exception as e:
-            st.error(f"Error initializing Ollama: {e}")
-            st.info("Make sure Ollama is running: `ollama serve`")
-            llm = None
-        
-        st.divider()
-        
-        # File upload section
-        st.subheader("📄 Document Upload")
-        uploaded_file = st.file_uploader(
-            "Upload a PDF file",
-            type=["pdf"],
-            help="Upload a PDF document to index and query"
-        )
-        
-        # Process uploaded file
-        if uploaded_file is not None:
-            # Check if this is a new file
-            if st.session_state.current_file != uploaded_file.name:
-                st.info(f"New file detected: {uploaded_file.name}")
-                
-                if st.button("🔄 Index Document", type="primary"):
-                    # Clear previous data (Replace strategy)
-                    clear_chroma_db()
-                    st.session_state.chat_history = []  # Clear chat for new document
-                    
-                    # Ingest the new document
-                    with st.spinner("Indexing document..."):
-                        vectorstore = ingest_document(
-                            uploaded_file,
-                            st.session_state.embeddings
-                        )
-                        
-                        if vectorstore:
-                            st.session_state.vectorstore = vectorstore
-                            st.session_state.current_file = uploaded_file.name
-                            st.rerun()
-            else:
-                st.success(f"✅ Indexed: {uploaded_file.name}")
-        
-        # Try to load existing vectorstore on startup
-        if st.session_state.vectorstore is None:
-            existing_vs = load_existing_vectorstore(st.session_state.embeddings)
-            if existing_vs:
-                st.session_state.vectorstore = existing_vs
-                st.info("📂 Loaded existing vector store from disk")
-        
-        st.divider()
-        
-        # Clear data button
-        if st.button("🗑️ Clear All Data"):
-            clear_chroma_db()
-            st.session_state.vectorstore = None
-            st.session_state.chat_history = []
-            st.session_state.current_file = None
-            st.success("All data cleared!")
-            st.rerun()
-        
-        # Info section
-        st.divider()
-        st.subheader("ℹ️ Info")
-        st.markdown(f"""
-        - **Embedding Model:** `{EMBEDDING_MODEL_NAME}`
-        - **Chunk Size:** {CHUNK_SIZE}
-        - **Chunk Overlap:** {CHUNK_OVERLAP}
-        - **Top K Results:** {TOP_K_RESULTS}
-        - **Vector DB:** ChromaDB (Persistent)
-        - **Storage:** `{CHROMA_PERSIST_DIR}/`
-        """)
-    
-    # -------------------------------------------------------------------------
-    # Main Chat Interface
-    # -------------------------------------------------------------------------
-    
-    # Display chat history
-    for message in st.session_state.chat_history:
-        if isinstance(message, dict):
-            with st.chat_message(message["role"]):
-                st.markdown(message["content"])
-                
-                # Show sources for assistant messages
-                if message["role"] == "assistant" and "sources" in message:
-                    with st.expander("📖 View Source Documents"):
-                        for i, source in enumerate(message["sources"], 1):
-                            st.markdown(f"**Source {i}** (Page {source.get('page', 'N/A')})")
-                            st.text(source.get("content", "No content available"))
-                            st.divider()
-    
-    # Chat input
-    if prompt := st.chat_input("Ask a question about your document..."):
-        
-        # Check if document is indexed
-        if st.session_state.vectorstore is None:
-            st.warning("⚠️ Please upload and index a PDF document first!")
-            st.stop()
-        
-        # Check if LLM is available
-        if llm is None:
-            st.error("❌ Ollama is not available. Please start Ollama and refresh.")
-            st.stop()
-        
-        # Display user message
-        with st.chat_message("user"):
-            st.markdown(prompt)
-        
-        # Add to chat history
-        st.session_state.chat_history.append({
-            "role": "user",
-            "content": prompt
-        })
-        
-        # Generate response
-        with st.chat_message("assistant"):
-            with st.spinner("Thinking..."):
-                try:
-                    # Get answer and source documents
-                    answer, source_docs = get_response_with_sources(
-                        prompt,
-                        st.session_state.vectorstore,
-                        llm
-                    )
-                    
-                    # Display answer
-                    st.markdown(answer)
-                    
-                    # Prepare sources for display and storage
-                    sources_data = []
-                    for doc in source_docs:
-                        sources_data.append({
-                            "content": doc.page_content,
-                            "page": doc.metadata.get("page", "N/A")
-                        })
-                    
-                    # Display source documents
-                    with st.expander("📖 View Source Documents"):
-                        for i, source in enumerate(sources_data, 1):
-                            st.markdown(f"**Source {i}** (Page {source['page']})")
-                            st.text(source["content"])
-                            st.divider()
-                    
-                    # Add to chat history
-                    st.session_state.chat_history.append({
-                        "role": "assistant",
-                        "content": answer,
-                        "sources": sources_data
-                    })
-                    
-                except Exception as e:
-                    error_msg = f"Error generating response: {str(e)}"
-                    st.error(error_msg)
-                    
-                    # Common troubleshooting tips
-                    if "connection" in str(e).lower():
-                        st.info("💡 Make sure Ollama is running: `ollama serve`")
-                    if "model" in str(e).lower():
-                        st.info(f"💡 Make sure the model is pulled: `ollama pull {selected_model}`")
-    
-    # Welcome message when no chat history
-    if not st.session_state.chat_history:
-        st.info("""
-        👋 **Welcome to the Local RAG Application!**
-        
-        **Getting Started:**
-        1. Make sure Ollama is running (`ollama serve`)
-        2. Upload a PDF document using the sidebar
-        3. Click "Index Document" to process it
-        4. Ask questions about your document!
-        
-        *All processing happens locally on your machine - no data leaves your computer.*
-        """)
+            with st.spinner("Searching the knowledge base…"):
+                result = assistant.ask(question, history)
+            rtl = direction(question) == "rtl"
+            stream = (anchor_citations(piece) for piece in result.stream) if rtl else result.stream
+            with st.container(key=f"{'rtl' if rtl else 'ltr'}-new-answer"):
+                answer = st.write_stream(stream)
+            answer = answer.replace(RLM, "")  # history and the LLM get the clean text
+        except Exception as error:
+            st.error(f"Could not get an answer: {error}")
+            st.caption(f"Check that the LLM endpoint is reachable: {assistant.settings.llm_base_url}")
+            return
+        sources = [
+            {"title": p.title, "section": p.section, "page": p.page, "filename": p.filename,
+             "score": p.score, "text": p.text}
+            for p in result.passages
+        ]
+        render_sources(sources, result.search_queries, show_scores, "new-sources")
+
+    st.session_state.messages += [
+        {"role": "user", "content": question},
+        {"role": "assistant", "content": answer, "sources": sources,
+         "search_queries": result.search_queries},
+    ]
 
 
-# =============================================================================
-# ENTRY POINT
-# =============================================================================
-
-if __name__ == "__main__":
-    main()
+main()

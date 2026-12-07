@@ -1,0 +1,543 @@
+{
+  "name": "microsoft/harrier-oss-v1-0.6b + contextual chunks",
+  "chunks": 28,
+  "variants": {
+    "vector only": {
+      "hit@1": 0.8529411764705882,
+      "hit@3": 0.9705882352941176,
+      "hit@5": 0.9705882352941176,
+      "mrr": 0.9068627450980392,
+      "per_question": [
+        {
+          "id": "vpn-gateway",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "vpn-mfa",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "vpn-mac",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "vpn-slow",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "vpn-809",
+          "type": "error_code",
+          "rank": 1
+        },
+        {
+          "id": "vpn-nord",
+          "type": "paraphrase",
+          "rank": 2
+        },
+        {
+          "id": "pw-reset",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "pw-locked",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "pw-length",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "pw-newphone",
+          "type": "paraphrase",
+          "rank": 2
+        },
+        {
+          "id": "pw-expiry-en",
+          "type": "english_to_hebrew",
+          "rank": 1
+        },
+        {
+          "id": "pw-laptop-remote",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "print-add",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "print-49",
+          "type": "error_code",
+          "rank": 1
+        },
+        {
+          "id": "print-followme",
+          "type": "paraphrase",
+          "rank": 3
+        },
+        {
+          "id": "print-toner-en",
+          "type": "english_to_hebrew",
+          "rank": 1
+        },
+        {
+          "id": "outlook-stuck",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "outlook-full",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "outlook-attach",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "outlook-forward",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "wifi-cert",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "wifi-guest",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "wifi-phone",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "teams-cache-he",
+          "type": "hebrew_to_english",
+          "rank": null
+        },
+        {
+          "id": "teams-camera",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "teams-echo",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "dock-screens",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "dock-battery",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "sw-python",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "sw-admin",
+          "type": "paraphrase",
+          "rank": 2
+        },
+        {
+          "id": "sw-error",
+          "type": "error_code",
+          "rank": 1
+        },
+        {
+          "id": "sw-anydesk",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "followup-vpn",
+          "type": "followup",
+          "rank": 1
+        },
+        {
+          "id": "followup-print",
+          "type": "followup",
+          "rank": 1
+        }
+      ],
+      "seconds_per_query": 0.11056491206674014
+    },
+    "vector + bilingual query": {
+      "hit@1": 0.7941176470588235,
+      "hit@3": 0.9411764705882353,
+      "hit@5": 0.9705882352941176,
+      "mrr": 0.8686274509803921,
+      "per_question": [
+        {
+          "id": "vpn-gateway",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "vpn-mfa",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "vpn-mac",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "vpn-slow",
+          "type": "paraphrase",
+          "rank": 2
+        },
+        {
+          "id": "vpn-809",
+          "type": "error_code",
+          "rank": 1
+        },
+        {
+          "id": "vpn-nord",
+          "type": "paraphrase",
+          "rank": 2
+        },
+        {
+          "id": "pw-reset",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "pw-locked",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "pw-length",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "pw-newphone",
+          "type": "paraphrase",
+          "rank": 2
+        },
+        {
+          "id": "pw-expiry-en",
+          "type": "english_to_hebrew",
+          "rank": 1
+        },
+        {
+          "id": "pw-laptop-remote",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "print-add",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "print-49",
+          "type": "error_code",
+          "rank": 1
+        },
+        {
+          "id": "print-followme",
+          "type": "paraphrase",
+          "rank": 3
+        },
+        {
+          "id": "print-toner-en",
+          "type": "english_to_hebrew",
+          "rank": 1
+        },
+        {
+          "id": "outlook-stuck",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "outlook-full",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "outlook-attach",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "outlook-forward",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "wifi-cert",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "wifi-guest",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "wifi-phone",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "teams-cache-he",
+          "type": "hebrew_to_english",
+          "rank": null
+        },
+        {
+          "id": "teams-camera",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "teams-echo",
+          "type": "paraphrase",
+          "rank": 5
+        },
+        {
+          "id": "dock-screens",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "dock-battery",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "sw-python",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "sw-admin",
+          "type": "paraphrase",
+          "rank": 2
+        },
+        {
+          "id": "sw-error",
+          "type": "error_code",
+          "rank": 1
+        },
+        {
+          "id": "sw-anydesk",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "followup-vpn",
+          "type": "followup",
+          "rank": 1
+        },
+        {
+          "id": "followup-print",
+          "type": "followup",
+          "rank": 1
+        }
+      ],
+      "seconds_per_query": 0.15804057962754192
+    },
+    "hybrid (BM25 weight 0.3) + bilingual": {
+      "hit@1": 0.7941176470588235,
+      "hit@3": 0.9411764705882353,
+      "hit@5": 0.9705882352941176,
+      "mrr": 0.8686274509803921,
+      "per_question": [
+        {
+          "id": "vpn-gateway",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "vpn-mfa",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "vpn-mac",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "vpn-slow",
+          "type": "paraphrase",
+          "rank": 2
+        },
+        {
+          "id": "vpn-809",
+          "type": "error_code",
+          "rank": 1
+        },
+        {
+          "id": "vpn-nord",
+          "type": "paraphrase",
+          "rank": 2
+        },
+        {
+          "id": "pw-reset",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "pw-locked",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "pw-length",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "pw-newphone",
+          "type": "paraphrase",
+          "rank": 2
+        },
+        {
+          "id": "pw-expiry-en",
+          "type": "english_to_hebrew",
+          "rank": 1
+        },
+        {
+          "id": "pw-laptop-remote",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "print-add",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "print-49",
+          "type": "error_code",
+          "rank": 1
+        },
+        {
+          "id": "print-followme",
+          "type": "paraphrase",
+          "rank": 3
+        },
+        {
+          "id": "print-toner-en",
+          "type": "english_to_hebrew",
+          "rank": 1
+        },
+        {
+          "id": "outlook-stuck",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "outlook-full",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "outlook-attach",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "outlook-forward",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "wifi-cert",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "wifi-guest",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "wifi-phone",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "teams-cache-he",
+          "type": "hebrew_to_english",
+          "rank": null
+        },
+        {
+          "id": "teams-camera",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "teams-echo",
+          "type": "paraphrase",
+          "rank": 5
+        },
+        {
+          "id": "dock-screens",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "dock-battery",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "sw-python",
+          "type": "direct",
+          "rank": 1
+        },
+        {
+          "id": "sw-admin",
+          "type": "paraphrase",
+          "rank": 2
+        },
+        {
+          "id": "sw-error",
+          "type": "error_code",
+          "rank": 1
+        },
+        {
+          "id": "sw-anydesk",
+          "type": "paraphrase",
+          "rank": 1
+        },
+        {
+          "id": "followup-vpn",
+          "type": "followup",
+          "rank": 1
+        },
+        {
+          "id": "followup-print",
+          "type": "followup",
+          "rank": 1
+        }
+      ],
+      "seconds_per_query": 0.1535163907443776
+    }
+  }
+}
