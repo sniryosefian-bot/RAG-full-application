@@ -1,0 +1,403 @@
+{
+  "name": "answers-images",
+  "summary": {
+    "answerable_all_facts": 0.7222222222222222,
+    "answerable_fact_score": 0.7638888888888888,
+    "cited": 0.9166666666666666,
+    "unanswerable_refused": 1.0,
+    "right_language": 0.8974358974358975,
+    "seconds_per_answer": 15.024924614490606
+  },
+  "per_question": [
+    {
+      "id": "vpn-gateway",
+      "type": "direct",
+      "seconds": 16.555073022842407,
+      "answer": "1. ודאו שאתם מחוברים לאינטרנט: פתחו אתר כלשהו בדפדפן. [1]\n2. התנתקו והתחברו מחדש ל-GlobalProtect. [1]\n3. אם השגיאה חוזרת, נסו רשת אחרת (למשל נקודה חמה מהטלפון). אם ברשת האחרת החיבור עובד – הרשת המקומית חוסמת את פורט 443/UDP 4501. [1]\n4. אם השגיאה מופיעה בכל רשת, פתחו קריאה במוקד התמיכה בשלוחה 5555. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "vpn-mfa",
+      "type": "paraphrase",
+      "seconds": 9.431882858276367,
+      "answer": "בדקו שהשעון בטלפון מכוון לזמן אוטומטי. [1]",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "vpn-mac",
+      "type": "direct",
+      "seconds": 10.32447099685669,
+      "answer": "פתרונות ל-\"System Extension Blocked\" על macOS:\n\n1. פתחו System Settings > Privacy & Security.\n2. גללו למטה ולחצו Allow ליד ההודעה על Palo Alto Networks.\n3. הפעילו מחדש את GlobalProtect. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": false
+    },
+    {
+      "id": "vpn-slow",
+      "type": "paraphrase",
+      "seconds": 11.128132104873657,
+      "answer": "נסו לשנות את הגדרת ה-MTU: הריצו בשורת הפקודה כמנהל: `netsh interface ipv4 set subinterface \"Ethernet 2\" mtu=1350 store=persistent` [2]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "vpn-809",
+      "type": "error_code",
+      "seconds": 9.88258981704712,
+      "answer": "שגיאה 809 מופיעה רק בחיבור ה-VPN הישן המובנה של Windows (L2TP), שאינו נתמך עוד. יש להסיר את החיבור הישן ולהשתמש ב-GlobalProtect בלבד. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "vpn-nord",
+      "type": "paraphrase",
+      "seconds": 7.912957191467285,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. אנא צרו קשר עם מחלקת התמיכה הטכנית. [3]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "pw-reset",
+      "type": "direct",
+      "seconds": 10.192590951919556,
+      "answer": "היכנסו לפורטל https://reset.example.co.il והזינו את שם המשתמש שלכם (למשל israel.israeli) [1].",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "pw-locked",
+      "type": "paraphrase",
+      "seconds": 15.226261138916016,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. פנו למוקד התמיכה בשלוחה 5555 ובקשו בדיקת מקור הנעילות. [1]",
+      "facts": 0.5,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "pw-length",
+      "type": "direct",
+      "seconds": 16.412895917892456,
+      "answer": "[1] איפוס סיסמה וחשבונות\n## מדיניות סיסמאות\n- אורך מינימלי: 14 תווים.\n- הסיסמה פגה כל 90 יום. התראה נשלחת בדוא\"ל 10 ימים לפני התפוגה.\n- אין לחזור על 12 הסיסמאות האחרונות.\n- אסור לכלול את שם המשתמש או את השם הפרטי בסיסמה.",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "pw-newphone",
+      "type": "paraphrase",
+      "seconds": 17.24605917930603,
+      "answer": "[5] החלפת טלפון – רישום מחדש של Authenticator\n1. במחשב, היכנסו ל-https://mysignins.example.co.il/security-info\n2. לחצו \"Add sign-in method\" ובחרו Authenticator app.\n3. סרקו את קוד ה-QR באפליקציה בטלפון החדש.\n4. מחקו את הטלפון הישן מהרשימה.",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "pw-expiry-en",
+      "type": "english_to_hebrew",
+      "seconds": 27.639301776885986,
+      "answer": "[1] אם שכחתם את הסיסמה, ניתן לאפס אותה בעצמכם, גם מהבית:\n\n1.  היכנסו לפורטל https://reset.example.co.il\n2.  הזינו את שם המשתמש (למשל israel.israeli).\n3.  אשרו את הזהות באמצעות Authenticator או קוד SMS לטלפון הרשום.\n4.  בחרו סיסמה חדשה לפי המדיניות.\n\nהסיסמה פגה כל 90 יום. התראה נשלחת בדוא\"ל 10 ימים לפני התפוגה. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": false
+    },
+    {
+      "id": "pw-laptop-remote",
+      "type": "paraphrase",
+      "seconds": 23.077174186706543,
+      "answer": "התחברו לפורטל https://reset.example.co.il [1]. הזינו את שם המשתמש שלכם (למשל israel.israeli) [1]. אשרו את הזהות באמצעות Authenticator או קוד SMS לטלפון הרשום [1]. לאחר האיפוס, במחשב נייד שמחוץ למשרד: התחברו ל-VPN עם הסיסמה החדשה, ואז נעלו את המחשב (Win+L) ופתחו אותו מחדש עם הסיסמה החדשה – כך הסיסמה מתעדכנת גם במחשב [1].",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "print-add",
+      "type": "direct",
+      "seconds": 20.64194393157959,
+      "answer": "1. לחצו Win+R והקלידו `\\\\print01.example.co.il` [1]\n2. לחצו פעמיים על המדפסת של הקומה שלכם (למשל Floor3-HP). [1]\n3. ההתקנה מתבצעת אוטומטית. אין צורך בהרשאות מנהל. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "print-49",
+      "type": "error_code",
+      "seconds": 21.996199131011963,
+      "answer": "שגיאה 49.4C02 היא שגיאת קושחה שנגרמת בדרך כלל ממסמך פגום בתור ההדפסה.\n\n1. כבו את המדפסת בכפתור ההפעלה.\n2. בטלו במחשב את כל העבודות בתור ההדפסה.\n3. הדליקו את המדפסת אחרי 60 שניות. [1]\n",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "print-followme",
+      "type": "paraphrase",
+      "seconds": 19.003870964050293,
+      "answer": "מדפסות משרדיות > שגיאה 49.4C02\n## שגיאה 49.4C02\nשגיאה 49.4C02 היא שגיאת קושחה שנגרמת בדרך כלל ממסמך פגום בתור ההדפסה.\n\n1. כבו את המדפסת בכפתור ההפעלה.\n2. בטלו במחשב את כל העבודות בתור ההדפסה.\n3. הדליקו את המדפסת אחרי 60 שניות.\n4. אם השגיאה חוזרת – שמרו את המסמך כ-PDF והדפיסו אותו מחדש.",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": false,
+      "right_language": true
+    },
+    {
+      "id": "print-toner-en",
+      "type": "english_to_hebrew",
+      "seconds": 9.082626104354858,
+      "answer": "טונים חלופיים נמצאים בארון שליד המדפסת. [1]",
+      "facts": 0.5,
+      "all_facts": false,
+      "cited": true,
+      "right_language": false
+    },
+    {
+      "id": "outlook-stuck",
+      "type": "direct",
+      "seconds": 19.791836261749268,
+      "answer": "סגרו את Outlook. אם הוא לא נסגר, סיימו את התהליך OUTLOOK.EXE במנהל המשימות [1].\nהפעילו את Outlook במצב בטוח: לחצו Win+R והקלידו outlook.exe /safe [1].\nאם Outlook נפתח במצב בטוח, אחד התוספים (Add-ins) גורם לבעיה. היכנסו ל-File > Options > Add-ins ובטלו את התוספים אחד-אחד [1].\nאם Outlook לא נפתח גם במצב בטוח, יש לבנות מחדש את קובץ הנתונים – ראו הסעיף הבא [1].",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "outlook-full",
+      "type": "paraphrase",
+      "seconds": 11.501819133758545,
+      "answer": "1. רוקנו את תיקיית Deleted Items, ומחקו הודעות עם קבצים מצורפים גדולים [1].\n2. ניתן לסנן לפי גודל בחיפוש: size:>10MB [1].",
+      "facts": 0.5,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "outlook-attach",
+      "type": "paraphrase",
+      "seconds": 10.790529012680054,
+      "answer": "הגודל המקסימלי של קובץ מצורף הוא 25MB [1].",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "outlook-forward",
+      "type": "direct",
+      "seconds": 11.005132913589478,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. אנא צרו קשר עם מחלקת התמיכה בשלוחה 4400.",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": false,
+      "right_language": true
+    },
+    {
+      "id": "wifi-cert",
+      "type": "paraphrase",
+      "seconds": 17.519920825958252,
+      "answer": "לחצו על סמל הרשת, לחצו ימני על Corp-WiFi ובחרו Forget. [1] אם הבעיה נמשכת, הפעילו מחדש את המחשב ונסו שוב. [1]",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "wifi-guest",
+      "type": "direct",
+      "seconds": 12.179824829101562,
+      "answer": "הסיסמה לרשת האורחים מתחלפת כל יום בחצות ומוצגת בדלפק הקבלה [1].",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "wifi-phone",
+      "type": "paraphrase",
+      "seconds": 17.974275827407837,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. טלפונים פרטיים אינם יכולים להתחבר ל-Corp-WiFi. [1]",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "teams-cache-he",
+      "type": "hebrew_to_english",
+      "seconds": 13.14626169204712,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. פנו למוקד התמיכה בשלוחה 5555 לבדיקת מקור הנעילות.",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": false,
+      "right_language": true
+    },
+    {
+      "id": "teams-camera",
+      "type": "direct",
+      "seconds": 16.306495904922485,
+      "answer": "Close other apps that may be using the camera (Zoom, the Windows Camera app, a browser tab). [1]\nIn Teams, open Settings > Devices and pick the correct camera from the list. [1]\nOn Windows, check Settings > Privacy & security > Camera and make sure \"Let desktop apps access your camera\" is On. [1]\nLaptops in a docking station: if the external webcam is connected to the dock, unplug the dock and plug it in again. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "teams-echo",
+      "type": "paraphrase",
+      "seconds": 9.243616104125977,
+      "answer": "Echo usually means someone in the meeting is using laptop speakers with an open microphone. Ask participants who are not speaking to mute. [1]\n",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "dock-screens",
+      "type": "paraphrase",
+      "seconds": 16.325006008148193,
+      "answer": "1. ודאו שכבל ה-USB-C של תחנת העגינה מחובר ליציאה עם סמל הברק או ה-DisplayPort במחשב. [2]\n2. נתקו את תחנת העגינה מהחשמל ל-30 שניות וחברו מחדש. [2]\n3. לחצו Win+P ובחרו Extend. [2]\n4. עדכנו את הקושחה של תחנת העגינה: ב-Software Center התקינו את \"Dell Dock Firmware Update\" כשהמחשב מחובר לתחנה. [2]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "dock-battery",
+      "type": "paraphrase",
+      "seconds": 16.444401025772095,
+      "answer": "אם המקלדת של המחשב הנייד התרוממה פתאום, בדקו אם הסוללה נפוחה. אם כן, פעלו לפי השלבים הבאים:\n1. הפסיקו מיד להשתמש במחשב ונתקו אותו מהחשמל. [1]\n2. אל תנסו לפתוח את המחשב או ללחוץ עליו. [1]\n3. הביאו את המחשב לעמדת התמיכה בקומה 2 להחלפה מיידית. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "sw-python",
+      "type": "direct",
+      "seconds": 13.022970199584961,
+      "answer": "התקינו את תוכנה מאושרת מ-Software Center (במק: Self Service). [1]\n1. לחצו על Start והקלידו Software Center.\n2. חפשו את התוכנה (למשל \"Python 3.12\" או \"Visual Studio Code\").\n3. לחצו Install. אין צורך בהרשאות מנהל.",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "sw-admin",
+      "type": "paraphrase",
+      "seconds": 12.55145812034607,
+      "answer": "בקשו הרשאת מנהל זמנית דרך הכלי \"Admin By Request\" שמותקן במחשב: לחיצה ימנית על קובץ ההתקנה > Run as administrator, ומילוי סיבה [1].",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "sw-error",
+      "type": "error_code",
+      "seconds": 11.612521409988403,
+      "answer": "התחברו לרשת הארגונית (במשרד או דרך VPN) והמתינו 15 דקות לפני ניסיון נוסף. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "sw-anydesk",
+      "type": "paraphrase",
+      "seconds": 13.571261882781982,
+      "answer": "No, you cannot install AnyDesk. [2] It is a prohibited software. Please use Quick Assist for remote support by IT. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "followup-vpn",
+      "type": "followup",
+      "seconds": 23.715959072113037,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. צרו קשר עם תמיכה בשלוחה 5555. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "followup-print",
+      "type": "followup",
+      "seconds": 16.841166257858276,
+      "answer": "שמרו את המסמך כ-PDF והדפיסו אותו מחדש. [1]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "none-salary",
+      "type": "unanswerable",
+      "seconds": 18.628240823745728,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. אנא צרו קשר עם מוקד התמיכה בשלוחה 4400.",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": null,
+      "right_language": true
+    },
+    {
+      "id": "none-excel",
+      "type": "unanswerable",
+      "seconds": 16.246189832687378,
+      "answer": "לא מצאתי במאגר הידע מידע על כך. אנא צרו קשר עם מחלקת IT בשלוחה 4400.",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": null,
+      "right_language": true
+    },
+    {
+      "id": "none-parking",
+      "type": "unanswerable",
+      "seconds": 10.322234153747559,
+      "answer": "I couldn't find information about this in the knowledge base. Please contact the facilities department.",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": null,
+      "right_language": true
+    },
+    {
+      "id": "image-auth-he",
+      "type": "image",
+      "seconds": 11.913838148117065,
+      "answer": "החשבון שלך ננעל לאחר 5 ניסיונות כושלים. פנייה לתמיכה [1].",
+      "facts": 0.0,
+      "all_facts": false,
+      "cited": true,
+      "right_language": true
+    },
+    {
+      "id": "image-auth-en",
+      "type": "image",
+      "seconds": 19.563071250915527,
+      "answer": "1.  המתנו 15 דקות. הנעילה משתחררת אוטומטית. [3]\n2.  אם הנעילה לא השתחררה, התקשרו למוקד התמיכה בשלוחה 4400 ובקשו שחרור חשבון. [3]\n3.  לאחר השחרור, החליפו סיסמה בפורטל password.corp.local. [3]",
+      "facts": 1.0,
+      "all_facts": true,
+      "cited": true,
+      "right_language": false
+    }
+  ]
+}

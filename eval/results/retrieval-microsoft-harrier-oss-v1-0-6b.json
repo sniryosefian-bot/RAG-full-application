@@ -1,12 +1,12 @@
 {
   "name": "microsoft/harrier-oss-v1-0.6b",
-  "chunks": 28,
+  "chunks": 30,
   "variants": {
     "vector only": {
-      "hit@1": 0.8529411764705882,
-      "hit@3": 0.9411764705882353,
-      "hit@5": 0.9705882352941176,
-      "mrr": 0.8980392156862744,
+      "hit@1": 0.8611111111111112,
+      "hit@3": 0.9444444444444444,
+      "hit@5": 0.9722222222222222,
+      "mrr": 0.9037037037037037,
       "per_question": [
         {
           "id": "vpn-gateway",
@@ -177,15 +177,25 @@
           "id": "followup-print",
           "type": "followup",
           "rank": 1
+        },
+        {
+          "id": "image-auth-he",
+          "type": "image",
+          "rank": 1
+        },
+        {
+          "id": "image-auth-en",
+          "type": "image",
+          "rank": 1
         }
       ],
-      "seconds_per_query": 0.10150950095232796
+      "seconds_per_query": 0.0971046421262953
     },
     "vector + bilingual query": {
-      "hit@1": 0.8529411764705882,
-      "hit@3": 0.9411764705882353,
-      "hit@5": 0.9411764705882353,
-      "mrr": 0.892156862745098,
+      "hit@1": 0.8333333333333334,
+      "hit@3": 0.9444444444444444,
+      "hit@5": 0.9444444444444444,
+      "mrr": 0.8842592592592592,
       "per_question": [
         {
           "id": "vpn-gateway",
@@ -205,7 +215,7 @@
         {
           "id": "vpn-slow",
           "type": "paraphrase",
-          "rank": 1
+          "rank": 2
         },
         {
           "id": "vpn-809",
@@ -356,15 +366,25 @@
           "id": "followup-print",
           "type": "followup",
           "rank": 1
+        },
+        {
+          "id": "image-auth-he",
+          "type": "image",
+          "rank": 1
+        },
+        {
+          "id": "image-auth-en",
+          "type": "image",
+          "rank": 1
         }
       ],
-      "seconds_per_query": 0.15596900266759536
+      "seconds_per_query": 0.1593828664885627
     },
     "hybrid (BM25 weight 0.3) + bilingual": {
-      "hit@1": 0.7352941176470589,
-      "hit@3": 0.9411764705882353,
-      "hit@5": 0.9411764705882353,
-      "mrr": 0.8333333333333334,
+      "hit@1": 0.8333333333333334,
+      "hit@3": 0.9444444444444444,
+      "hit@5": 0.9444444444444444,
+      "mrr": 0.8842592592592592,
       "per_question": [
         {
           "id": "vpn-gateway",
@@ -374,7 +394,7 @@
         {
           "id": "vpn-mfa",
           "type": "paraphrase",
-          "rank": 2
+          "rank": 1
         },
         {
           "id": "vpn-mac",
@@ -384,7 +404,7 @@
         {
           "id": "vpn-slow",
           "type": "paraphrase",
-          "rank": 1
+          "rank": 2
         },
         {
           "id": "vpn-809",
@@ -394,7 +414,7 @@
         {
           "id": "vpn-nord",
           "type": "paraphrase",
-          "rank": 1
+          "rank": 3
         },
         {
           "id": "pw-reset",
@@ -404,7 +424,7 @@
         {
           "id": "pw-locked",
           "type": "paraphrase",
-          "rank": 2
+          "rank": 1
         },
         {
           "id": "pw-length",
@@ -444,7 +464,7 @@
         {
           "id": "print-toner-en",
           "type": "english_to_hebrew",
-          "rank": 2
+          "rank": 1
         },
         {
           "id": "outlook-stuck",
@@ -459,7 +479,7 @@
         {
           "id": "outlook-attach",
           "type": "paraphrase",
-          "rank": 3
+          "rank": 1
         },
         {
           "id": "outlook-forward",
@@ -479,7 +499,7 @@
         {
           "id": "wifi-phone",
           "type": "paraphrase",
-          "rank": 2
+          "rank": 1
         },
         {
           "id": "teams-cache-he",
@@ -535,9 +555,19 @@
           "id": "followup-print",
           "type": "followup",
           "rank": 1
+        },
+        {
+          "id": "image-auth-he",
+          "type": "image",
+          "rank": 1
+        },
+        {
+          "id": "image-auth-en",
+          "type": "image",
+          "rank": 1
         }
       ],
-      "seconds_per_query": 0.15362835631651037
+      "seconds_per_query": 0.2345287733607822
     }
   }
 }

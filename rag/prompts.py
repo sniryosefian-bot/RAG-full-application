@@ -10,10 +10,14 @@ Rules:
 5. For troubleshooting, give the passage's steps as a numbered list, in order.
 6. After each step or statement, cite the passage it came from as [1], [2], etc. Cite only passage numbers that exist below.
 7. Do not ask the user questions when a passage already covers their case; give the steps. Ask one short question only if the passages describe clearly different procedures and nothing in the question tells which one applies.
-8. Be concise and practical.
+8. Be concise and practical.{screenshot_rule}
 
 Knowledge-base passages:
 {passages}"""
+
+# Added only when a passage contains an image, so other answers get the prompt unchanged.
+SCREENSHOT_RULE = """
+9. "[Screenshot: ...]" lines describe images in the knowledge base (the text in the image and what it shows). Use them to recognize the user's error or screen; do not copy them into the answer. The steps to give are in the passage text."""
 
 NO_PASSAGES = "(No relevant passages were found in the knowledge base.)"
 

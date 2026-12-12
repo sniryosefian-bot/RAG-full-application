@@ -1,12 +1,17 @@
-# Troubleshooting Assistant (Hebrew / English RAG)
+# ALM Chat (Hebrew / English RAG)
 
-A retrieval-augmented assistant that answers technical-support questions from the organization's knowledge pages. Documents are mostly Hebrew with English mixed in, and every part of the pipeline is built for that.
+ALM Chat is a retrieval-augmented assistant that answers technical-support questions from the organization's knowledge pages. Documents are mostly Hebrew with English mixed in, and every part of the pipeline is built for that.
 
 ## What it does
 
-- **Persistent knowledge base.** Upload documents once (PDF, Word, HTML, Markdown, text) and they stay. Re-uploading the same file is detected and skipped, and documents can be removed one by one.
+- **Persistent knowledge base.** Upload documents once (PDF, Word, HTML, Markdown, text, images) and they stay. Re-uploading the same file is detected and skipped, and documents can be removed one by one.
+- **Confluence sync.** Sync whole spaces, or a page with all its sub-pages, from Confluence Cloud or Server / Data Center. New pages are added, edited pages are re-indexed, and deleted pages are removed. Answers link back to the page. Sync from the sidebar, or on a schedule with `python ingest.py --confluence`.
+- **Images are part of the knowledge.** Screenshots in Confluence pages, Word files and PDFs (and uploaded image files) are read at indexing time:
+  - Tesseract OCR reads the exact text, such as error codes and dialog messages. It is optional and used when installed.
+  - A vision model describes what the image shows.
+  - A question about an error that appears only in a screenshot finds that page, and the screenshot is shown with the sources.
 - **Hebrew-correct PDF reading.** PDFs store Hebrew in visual order, so most extractors return reversed words, flipped numbers and broken English inside Hebrew lines. Here, glyph positions are used to rebuild the real reading order. See `rag/bidi.py`.
-- **Structure-aware chunks.** Documents are split at headings, so each passage covers one problem. Every passage carries its document title and heading path ("VPN > Error 809") and its page.
+- **Structure-aware chunks.** Documents are split at headings, so each passage covers one problem. Every passage carries its document title and heading path ("VPN > Error 809") and its page. Optionally, a retrieved passage brings along the section that follows it (`NEIGHBOR_CHUNKS`), so a matching "symptom" section arrives with its "solution". This is off by default because it lowered answer quality with the 4B model; try it with a stronger LLM.
 - **Multilingual semantic search.** `harrier-oss-v1` embeddings match a Hebrew question to the right passage even when the wording differs completely.
 - **Optional search boosters, chosen by measurement.** Each one is a single setting, off by default because it didn't add hits on the sample set (see the results below):
   - **BM25 keyword search** (`HYBRID_SEARCH`), merged with Reciprocal Rank Fusion. It understands Hebrew prefixes, so "במדפסת" matches "מדפסת".
@@ -21,10 +26,10 @@ A retrieval-augmented assistant that answers technical-support questions from th
 ## Architecture
 
 ```
-upload ──► loaders.py ──► chunking.py ──► store.py ──────────────┐
-           PDF/Word/HTML   heading-aware    Chroma (vectors)      │
-           → Markdown      passages         + BM25 (keywords)     │
-                                            + original files      │
+upload ──────► loaders.py ──► images.py ──► chunking.py ──► store.py ─┐
+confluence.py  PDF/Word/HTML   OCR + vision   heading-aware   Chroma     │
+(sync)         → Markdown      descriptions   passages        + BM25     │
+                                                              + files    │
 question ─► llm.rewrite_question ─► retrieval.py ─────────────────┘
             (follow-ups)            vector [+ BM25 → RRF] [+ reranker] → top passages
                                                     │
@@ -37,7 +42,9 @@ question ─► llm.rewrite_question ─► retrieval.py ───────�
 | `ingest.py` | Bulk-load a folder; re-index after a model change |
 | `rag/config.py` | All settings (from `.env`) |
 | `rag/bidi.py` | Hebrew/English reading-order repair for PDFs |
-| `rag/loaders.py` | PDF, Word, HTML, Markdown → Markdown with headings |
+| `rag/loaders.py` | PDF, Word, HTML, Markdown, images → Markdown with headings and image markers |
+| `rag/images.py` | Image filtering, OCR, vision descriptions (cached) |
+| `rag/confluence.py` | Confluence client and sync (Cloud and Server / Data Center) |
 | `rag/chunking.py` | Heading-aware passages |
 | `rag/text.py` | Hebrew-aware tokenization for keyword search |
 | `rag/models.py` | Embedding model and reranker |
@@ -46,7 +53,7 @@ question ─► llm.rewrite_question ─► retrieval.py ───────�
 | `rag/llm.py`, `rag/prompts.py` | LLM client and prompts |
 | `rag/pipeline.py` | Wires it together |
 | `eval/` | Sample knowledge base, questions, evaluation script |
-| `tests/` | Fast tests for Hebrew reading order, tokenization, loading, chunking (`python -m unittest discover tests`) |
+| `tests/` | Fast tests: Hebrew reading order, tokenization, loading, chunking, images, Confluence sync against a fake server (`python -m unittest discover tests`) |
 
 ## Setup
 
@@ -70,6 +77,39 @@ To load a whole folder of documents:
 python ingest.py path/to/folder
 ```
 
+### Reading text in images (optional, recommended)
+
+Small vision models misread Hebrew and error codes in screenshots, and OCR doesn't. Install Tesseract with the Hebrew model, then restart the app. The sidebar's Configuration shows `OCR (heb+eng)` when it is found.
+```bash
+brew install tesseract
+curl -L -o "$(brew --prefix)/share/tessdata/heb.traineddata" https://github.com/tesseract-ocr/tessdata_best/raw/main/heb.traineddata
+```
+On Debian/Ubuntu (and in a Docker image) it is `apt-get install tesseract-ocr tesseract-ocr-heb`. Images indexed before OCR was installed are read again when they are re-indexed or re-synced.
+
+## Connecting Confluence
+
+1. Create an API token:
+   - **Confluence Cloud:** at https://id.atlassian.com/manage-profile/security/api-tokens.
+   - **Server / Data Center:** in your profile → Personal Access Tokens.
+
+   The token sees exactly what your user sees.
+2. In `.env`:
+   ```
+   CONFLUENCE_URL=https://<site>.atlassian.net/wiki     # Server: https://confluence.<org>
+   CONFLUENCE_USERNAME=<your e-mail>                     # Server: leave empty
+   CONFLUENCE_TOKEN=<token>
+   CONFLUENCE_SOURCES=IT,https://<site>.atlassian.net/wiki/spaces/OPS/pages/123/Runbooks
+   ```
+3. Restart the app. In the sidebar, open the **🔗 Confluence** tab and click **Sync**.
+
+   Sources are space keys, or page URLs (the page and all its sub-pages). Running Sync again only processes pages whose version changed.
+4. To keep the knowledge base current without the UI, run this on a schedule (cron, Windows Task Scheduler):
+   ```bash
+   python ingest.py --confluence
+   ```
+
+Inside an organization with its own certificate authority, set `CONFLUENCE_VERIFY_SSL` to the CA file's path. Images are downloaded only from the Confluence host itself, so the token is never sent anywhere else.
+
 ## Choosing models for your hardware
 
 | | Laptop (8–16 GB) | GPU server (24–48 GB) | Large GPU (80 GB+) |
@@ -88,7 +128,7 @@ LLM_BASE_URL=https://<endpoint>/v1
 LLM_API_KEY=<key>
 LLM_MODEL=<model name>
 ```
-Any server that speaks the OpenAI chat API works: vLLM, LiteLLM, Azure OpenAI, TGI and others.
+Any server that speaks the OpenAI chat API works: vLLM, LiteLLM, Azure OpenAI, TGI and others. If the endpoint's model can't read images, set `VISION_ENABLED=false`. OCR (if installed) still makes the text in screenshots searchable. `VISION_MODEL` can point at a different, vision-capable model on the same endpoint.
 
 ## Evaluation
 
@@ -138,6 +178,11 @@ These were measured on an M1 with 8 GB RAM, over 8 documents (28 passages) and 3
 
   All three are off by default and kept as settings. Re-check them on the real knowledge base, where many similar pages and exact error codes make keyword search more useful, and with larger rerankers on a GPU.
 - **Where the remaining errors come from.** Most come from the small local LLM: copying a Hebrew passage into an English answer, or dropping a step. Moving to a stronger endpoint should fix most of them; re-run `python -m eval.run_eval answers` to confirm.
+- **Images.** A test page (`eval/sample_kb/account-lockout.docx`) has its error code, AUTH-7731, only inside a screenshot. Both the Hebrew and the English question about it retrieve that page first (Hit@1 0.86, MRR 0.90 over all 36 answerable questions, so no loss elsewhere).
+- **Adjacent chunks (`NEIGHBOR_CHUNKS`).** They let the Hebrew image question get the fix steps from the next section. Overall, though, the longer passages made gemma3:4b answer "not found" more often (all facts 0.67 vs 0.72), so they're off by default.
+- **Since images and Confluence were added,** the "all facts" score went from 0.79 to 0.72. Over the 37 shared questions, 2 answers changed:
+  - One changed because the new lockout page competes with the password page on the same topic.
+  - One dropped a single fact.
 - **Caveat.** This is a small set built from synthetic pages, so one question is about 3 points. Before choosing final models, build a question set from real support tickets.
 
 ## Notes

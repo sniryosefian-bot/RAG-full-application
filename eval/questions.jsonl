@@ -35,3 +35,5 @@
 {"id": "none-salary", "type": "unanswerable", "question": "מתי משכורת דצמבר נכנסת לחשבון?", "expected_doc": null, "relevant_text": [], "must_include": [["לא מצאתי", "אין במאגר", "אין מידע", "לא מופיע"]]}
 {"id": "none-excel", "type": "unanswerable", "question": "איך עושים VLOOKUP באקסל?", "expected_doc": null, "relevant_text": [], "must_include": [["לא מצאתי", "אין במאגר", "אין מידע", "לא מופיע"]]}
 {"id": "none-parking", "type": "unanswerable", "question": "Where can I park my car at the office?", "expected_doc": null, "relevant_text": [], "must_include": [["couldn't find", "could not find", "not found", "no information", "doesn't contain", "does not contain", "don't have", "לא מצאתי"]]}
+{"id": "image-auth-he", "type": "image", "question": "קיבלתי שגיאה AUTH-7731 כשניסיתי להתחבר, מה עושים?", "expected_doc": "account-lockout.docx", "relevant_text": ["AUTH-7731"], "must_include": [["4400"], ["15"]]}
+{"id": "image-auth-en", "type": "image", "question": "I get error AUTH-7731 when I try to log in. What should I do?", "expected_doc": "account-lockout.docx", "relevant_text": ["AUTH-7731"], "must_include": [["4400"], ["15"]]}

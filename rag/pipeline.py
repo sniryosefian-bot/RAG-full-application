@@ -39,3 +39,10 @@ class Assistant:
 
     def add_file(self, path, filename, progress=None):
         return self.kb.add_file(path, filename, llm=self.precise_llm, progress=progress)
+
+    def sync_confluence(self, sources, progress=None):
+        """Sync Confluence spaces / page trees (see rag/confluence.py). Returns a SyncResult."""
+        from rag.confluence import ConfluenceClient, sync
+
+        client = ConfluenceClient.from_settings(self.settings)
+        return sync(self.kb, client, sources, llm=self.precise_llm, progress=progress)

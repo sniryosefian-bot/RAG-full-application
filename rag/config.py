@@ -40,6 +40,29 @@ class Settings:
     llm_model: str = field(default_factory=lambda: _env("LLM_MODEL", "gemma3:4b"))
     llm_temperature: float = field(default_factory=lambda: float(_env("LLM_TEMPERATURE", "0.1")))
 
+    # --- Images in documents ---
+    # Describe images (screenshots, error dialogs) with a vision-capable model at
+    # indexing time, so their text and content become searchable.
+    image_descriptions: bool = field(default_factory=lambda: _env_bool("IMAGE_DESCRIPTIONS", True))
+    # Images are read with Tesseract OCR when it is installed (exact text) and
+    # described by a vision model on the same endpoint (content).
+    # Turn the vision part off for an endpoint whose model can't see images.
+    vision_enabled: bool = field(default_factory=lambda: _env_bool("VISION_ENABLED", True))
+    # Empty = LLM_MODEL (gemma3 can read images).
+    vision_model: str = field(default_factory=lambda: _env("VISION_MODEL", ""))
+
+    # --- Confluence (optional) ---
+    # Cloud: https://<site>.atlassian.net/wiki with your e-mail as CONFLUENCE_USERNAME
+    #        and an API token. Server / Data Center: the base URL and a personal
+    #        access token, CONFLUENCE_USERNAME empty.
+    confluence_url: str = field(default_factory=lambda: _env("CONFLUENCE_URL", "").rstrip("/"))
+    confluence_username: str = field(default_factory=lambda: _env("CONFLUENCE_USERNAME", ""))
+    confluence_token: str = field(default_factory=lambda: _env("CONFLUENCE_TOKEN", ""))
+    # What to sync: space keys and/or page URLs (a page with all its sub-pages), comma separated.
+    confluence_sources: str = field(default_factory=lambda: _env("CONFLUENCE_SOURCES", ""))
+    # "true", "false", or the path of the organization's CA certificate bundle.
+    confluence_verify_ssl: str = field(default_factory=lambda: _env("CONFLUENCE_VERIFY_SSL", "true"))
+
     # --- Embeddings (local, sentence-transformers) ---
     embedding_model: str = field(default_factory=lambda: _env("EMBEDDING_MODEL", "microsoft/harrier-oss-v1-0.6b"))
     # Prefix put before every query; models without instructions (e.g. MiniLM) take "".
@@ -87,6 +110,11 @@ class Settings:
     # Weight of keyword (BM25) results relative to vector results when merging.
     bm25_weight: float = field(default_factory=lambda: float(_env("BM25_WEIGHT", "0.3")))
     candidates_k: int = field(default_factory=lambda: _env_int("CANDIDATES_K", 20))
+    # Chunks that follow each retrieved chunk in its document, added to the passage
+    # (so a matching "symptom" section brings along the "solution" section after it).
+    # Off by default: with gemma3:4b the longer passages led to more "not found"
+    # answers (eval/results.md). Try 1 with a stronger LLM and measure.
+    neighbor_chunks: int = field(default_factory=lambda: _env_int("NEIGHBOR_CHUNKS", 0))
     top_k: int = field(default_factory=lambda: _env_int("TOP_K", 5))
 
     # --- Conversation ---

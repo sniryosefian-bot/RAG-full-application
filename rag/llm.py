@@ -11,7 +11,8 @@ import re
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
-from rag.prompts import ANSWER_SYSTEM_PROMPT, CONTEXT_PROMPT, NO_PASSAGES, REWRITE_PROMPT, TRANSLATE_PROMPT
+from rag.images import describe_inline
+from rag.prompts import SCREENSHOT_RULE, ANSWER_SYSTEM_PROMPT, CONTEXT_PROMPT, NO_PASSAGES, REWRITE_PROMPT, TRANSLATE_PROMPT
 
 # Characters of the document given to the LLM when writing chunk context.
 CONTEXT_DOCUMENT_CHARS = 8000
@@ -36,7 +37,9 @@ def format_passages(passages):
         location = " > ".join(x for x in (p.title, p.section) if x)
         if p.page:
             location += f" (page {p.page})"
-        blocks.append(f"[{n}] {location}\n{p.text}")
+        # Images reach the LLM as one "[Screenshot: ...]" line with their description.
+        text = describe_inline(p.text)
+        blocks.append(f"[{n}] {location}\n{text}")
     return "\n\n".join(blocks)
 
 
@@ -87,8 +90,10 @@ NOT_FOUND = {
 
 def answer_messages(question, passages, history):
     language = question_language(question)
+    formatted = format_passages(passages)
     system = ANSWER_SYSTEM_PROMPT.format(
-        passages=format_passages(passages), language=language, not_found=NOT_FOUND[language]
+        passages=formatted, language=language, not_found=NOT_FOUND[language],
+        screenshot_rule=SCREENSHOT_RULE if "[Screenshot" in formatted else "",
     )
     return [
         SystemMessage(content=system),

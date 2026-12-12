@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+from rag.images import strip_markers
 from rag.loaders import PAGE_MARKER
 
 HEADING = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
@@ -34,7 +35,7 @@ class Chunk:
 
     def embedding_text(self, title):
         header = " > ".join(p for p in (title, self.section) if p)
-        parts = [header, self.context, self.text]
+        parts = [header, self.context, strip_markers(self.text).strip()]
         return "\n\n".join(p for p in parts if p)
 
 

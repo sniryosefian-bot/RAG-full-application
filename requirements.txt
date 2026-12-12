@@ -24,6 +24,11 @@ sentence-transformers==5.2.2
 pymupdf==2.2          # PDF (note: AGPL-3.0 license)
 python-docx==1.2.0    # Word
 markdownify==1.2.4    # HTML
+beautifulsoup4==4.15.0  # HTML clean-up (Confluence pages)
+pillow==12.1.0        # images in documents
+
+# Confluence
+requests==2.32.5
 
 # Evaluation
 numpy==2.4.1

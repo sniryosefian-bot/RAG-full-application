@@ -242,7 +242,7 @@ def run_answers(args):
     if args.baseline:
         name, answer_fn = "answers-baseline", baseline_answerer(args)
     else:
-        name, answer_fn = "answers-new", new_answerer(args)
+        name, answer_fn = args.name or "answers-new", new_answerer(args)
 
     per_question = []
     for q in questions:
@@ -348,6 +348,8 @@ def run_report(args):
         "answers-baseline.json": "Original app (MiniLM top 3 + llama3)",
         "answers-new-before-prompt-fix.json": "New pipeline, first prompt",
         "answers-new.json": "New pipeline",
+        "answers-images-neighbors.json": "+ images & Confluence, with NEIGHBOR_CHUNKS=1 (39 questions)",
+        "answers-images.json": "+ images & Confluence, final defaults (39 questions)",
     }
     answer_files = [RESULTS / name for name in labels if (RESULTS / name).exists()]
     if answer_files:
@@ -377,6 +379,7 @@ def main():
     parser.add_argument("--contextual", action="store_true", help="add LLM-written context to each chunk")
     parser.add_argument("--rerank", action="store_true", help="retrieval: also measure with the reranker")
     parser.add_argument("--baseline", action="store_true", help="answers: run the original app instead")
+    parser.add_argument("--name", help="answers: save the results under this name (default answers-new)")
     parser.add_argument("--baseline-model", default="llama3", help="LLM for the baseline answers")
     args = parser.parse_args()
     commands = {"baseline": run_baseline, "retrieval": run_retrieval, "answers": run_answers,

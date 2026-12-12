@@ -2,11 +2,14 @@
 Bulk-load a folder of documents into the knowledge base.
 
     python ingest.py path/to/folder [--reindex]
+    python ingest.py --confluence [SPACE_OR_PAGE_URL ...]
 
-Supported files: PDF, Word (.docx), HTML, Markdown, text. Sub-folders are
-included. Files already in the knowledge base are skipped. --reindex also
-indexes documents the current embedding model hasn't indexed yet (after
-changing EMBEDDING_MODEL).
+Supported files: PDF, Word (.docx), HTML, Markdown, text and images.
+Sub-folders are included. Files already in the knowledge base are skipped.
+--reindex also indexes documents the current embedding model hasn't indexed
+yet (after changing EMBEDDING_MODEL).
+--confluence syncs Confluence spaces / page trees (default: CONFLUENCE_SOURCES
+from .env); run it on a schedule (cron) to keep the knowledge base current.
 """
 
 import argparse
@@ -21,6 +24,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", nargs="?", help="folder with documents to add")
     parser.add_argument("--reindex", action="store_true", help="index documents missing for the current model")
+    parser.add_argument("--confluence", nargs="*", metavar="SOURCE",
+                        help="sync Confluence space keys / page URLs (default: CONFLUENCE_SOURCES)")
     args = parser.parse_args()
 
     assistant = Assistant(Settings())
@@ -46,6 +51,13 @@ def main():
                 failed += 1
                 print(f"FAILED  {path}: {error}")
         print(f"\nAdded {added}, already present {skipped}, failed {failed}.")
+
+    if args.confluence is not None:
+        sources = args.confluence or assistant.settings.confluence_sources.split(",")
+        result = assistant.sync_confluence(sources, progress=lambda message, fraction: print(message))
+        print(f"\nConfluence: {result.summary()}")
+        for title, error in result.failed:
+            print(f"FAILED  {title}: {error}")
 
     print(f"Knowledge base: {len(assistant.kb.documents())} documents, {assistant.kb.chunk_count()} passages.")
 

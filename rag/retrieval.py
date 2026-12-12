@@ -26,6 +26,7 @@ class Passage:
     doc_id: str
     score: float
     search_text: str
+    url: str = ""  # link to the source page (Confluence)
 
 
 class Retriever:
@@ -67,16 +68,40 @@ class Retriever:
                 doc_id=meta["doc_id"],
                 score=fused[chunk_id],
                 search_text=document,
+                url=meta.get("url", ""),
             )
             for chunk_id, document, meta in self.kb.get_chunks(candidate_ids)
         ]
 
         if self.reranker is None:
-            return passages[: self.settings.top_k]
+            return self._with_neighbors(passages[: self.settings.top_k])
 
         scores = self.reranker.score(query, [p.search_text for p in passages])
         for passage, score in zip(passages, scores):
             passage.score = score
         passages.sort(key=lambda p: p.score, reverse=True)
         relevant = [p for p in passages if p.score >= self.settings.rerank_min_score]
-        return (relevant or passages[:FALLBACK_PASSAGES])[: self.settings.top_k]
+        return self._with_neighbors((relevant or passages[:FALLBACK_PASSAGES])[: self.settings.top_k])
+
+    def _with_neighbors(self, passages):
+        """
+        Append to each passage the chunks that follow it in its document.
+        Pages often put the symptom (which matches the question) and the fix
+        (which the answer needs) in separate sections, so separate chunks.
+        """
+        n = self.settings.neighbor_chunks
+        if not n:
+            return passages
+        selected = {p.chunk_id for p in passages}
+        wanted = {}
+        for p in passages:
+            doc_id, index = p.chunk_id.rsplit(":", 1)
+            wanted[p.chunk_id] = [f"{doc_id}:{int(index) + i}" for i in range(1, n + 1)]
+        neighbors = {i: meta for i, _, meta in self.kb.get_chunks([i for ids in wanted.values() for i in ids])}
+        for p in passages:
+            for neighbor_id in wanted[p.chunk_id]:
+                if neighbor_id in selected or neighbor_id not in neighbors:
+                    break  # stop at a passage that is already shown, or the end of the document
+                selected.add(neighbor_id)
+                p.text = f"{p.text}\n\n{neighbors[neighbor_id]['text']}"
+        return passages
