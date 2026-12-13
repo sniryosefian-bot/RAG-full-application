@@ -32,10 +32,14 @@ class Assistant:
     def ask(self, question, history=()):
         history = list(history)[-2 * self.settings.history_turns :]
         queries = [rewrite_question(self.precise_llm, history, question)]
+        # Also search the question as asked: a rewrite can pull in an earlier
+        # topic and miss what a new question is about.
+        if queries[0] != question:
+            queries.append(question)
         if self.settings.bilingual_search:
             queries.append(translate_query(self.precise_llm, queries[0]))
         passages = self.retriever.search(queries)
-        return Answer(queries, passages, stream_answer(self.llm, question, passages, history))
+        return Answer(queries, passages, stream_answer(self.llm, question, passages, history, queries[0]))
 
     def add_file(self, path, filename, progress=None):
         return self.kb.add_file(path, filename, llm=self.precise_llm, progress=progress)

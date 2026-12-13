@@ -84,7 +84,9 @@ class Settings:
         default_factory=lambda: _env("RERANK_INSTRUCTION", DEFAULT_RETRIEVAL_INSTRUCTION)
     )
 
-    # Device for local models: auto picks cuda, then Apple's mps, then cpu.
+    # Device for local models: auto picks cuda, else cpu. Apple's mps is opt-in
+    # (DEVICE=mps): on an 8 GB Mac running Ollama next to it, it intermittently
+    # returned wrong embeddings (no error), which silently broke search.
     device: str = field(default_factory=lambda: _env("DEVICE", "auto"))
 
     # --- Knowledge base storage ---
@@ -131,6 +133,4 @@ def resolve_device(device):
 
     if torch.cuda.is_available():
         return "cuda"
-    if torch.backends.mps.is_available():
-        return "mps"
     return "cpu"

@@ -8,6 +8,7 @@ in quality.
 
 from functools import lru_cache
 
+import numpy as np
 import torch
 from langchain_core.embeddings import Embeddings
 
@@ -41,6 +42,12 @@ class Embedder(Embeddings):
 
     def embed_documents(self, texts):
         vectors = self.model.encode(texts, batch_size=8, normalize_embeddings=True, convert_to_numpy=True)
+        # Half precision on a GPU (seen on Apple mps) now and then overflows to
+        # NaN for one text in a batch; encoding that text on its own fixes it.
+        for i in np.flatnonzero(~np.isfinite(vectors).all(axis=1)):
+            vectors[i] = self.model.encode([texts[i]], normalize_embeddings=True, convert_to_numpy=True)[0]
+            if not np.isfinite(vectors[i]).all():
+                raise ValueError(f"The embedding model returned invalid values for: {texts[i][:80]!r}")
         return vectors.tolist()
 
     def embed_query(self, text):

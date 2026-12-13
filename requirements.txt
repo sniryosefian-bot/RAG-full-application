@@ -6,13 +6,13 @@
 streamlit==1.53.1
 
 # Orchestration and the LLM client (OpenAI-compatible)
-langchain-core==1.2.7
+langchain-core==1.9.0
 langchain-text-splitters==1.1.0
 langchain-openai==1.8.6
 python-dotenv==1.2.1
 
 # Vector store and keyword search
-chromadb==1.4.1
+chromadb==1.5.9
 rank-bm25==0.2.2
 
 # Local models (embeddings and reranker)

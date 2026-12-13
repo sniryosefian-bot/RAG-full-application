@@ -23,6 +23,7 @@ NO_PASSAGES = "(No relevant passages were found in the knowledge base.)"
 
 REWRITE_PROMPT = """Below is a conversation between an employee and a technical-support assistant, followed by the employee's new message.
 Rewrite the new message as a single standalone search query that includes everything needed from the conversation to understand it: the system or product, error codes or messages, and what was already tried.
+If the new message is already a complete question on its own (for example, it starts a new topic), output it unchanged: don't add earlier topics to it.
 Write the query in the SAME LANGUAGE as the new message: if the new message is in Hebrew, the query must be in Hebrew (product names, commands and error codes stay as they are).
 Output only the rewritten query, nothing else.
 

@@ -87,8 +87,13 @@ NOT_FOUND = {
     "English": '"I couldn\'t find information about this in the knowledge base."',
 }
 
+# Shown after a short follow-up, so the model knows what it refers to:
+# "And if I don't have a project? (That is: how do I scan Java without a project?)"
+FOLLOW_UP_MEANING = {"Hebrew": "כלומר", "English": "That is"}
 
-def answer_messages(question, passages, history):
+
+def answer_messages(question, passages, history, standalone=None):
+    """standalone: the follow-up rewritten as a full question (what was searched)."""
     language = question_language(question)
     formatted = format_passages(passages)
     system = ANSWER_SYSTEM_PROMPT.format(
@@ -98,12 +103,13 @@ def answer_messages(question, passages, history):
     return [
         SystemMessage(content=system),
         *_history_messages(history),
-        HumanMessage(content=question),
+        HumanMessage(content=question if not standalone or standalone == question
+                     else f"{question}\n\n({FOLLOW_UP_MEANING[language]}: {standalone})"),
     ]
 
 
-def stream_answer(llm, question, passages, history):
-    for chunk in llm.stream(answer_messages(question, passages, history)):
+def stream_answer(llm, question, passages, history, standalone=None):
+    for chunk in llm.stream(answer_messages(question, passages, history, standalone)):
         if chunk.content:
             yield chunk.content
 

@@ -1,0 +1,7 @@
+# Only app.py, ingest.py, rag/ and requirements.txt go into the image.
+*
+!app.py
+!ingest.py
+!requirements.txt
+!rag/
+rag/**/__pycache__

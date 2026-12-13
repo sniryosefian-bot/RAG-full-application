@@ -53,6 +53,7 @@ question ─► llm.rewrite_question ─► retrieval.py ───────�
 | `rag/llm.py`, `rag/prompts.py` | LLM client and prompts |
 | `rag/pipeline.py` | Wires it together |
 | `eval/` | Sample knowledge base, questions, evaluation script |
+| `Dockerfile`, `docker-compose.yml` | Container image (app + embedding model + Hebrew OCR) and how to run it |
 | `tests/` | Fast tests: Hebrew reading order, tokenization, loading, chunking, images, Confluence sync against a fake server (`python -m unittest discover tests`) |
 
 ## Setup
@@ -129,6 +130,60 @@ LLM_API_KEY=<key>
 LLM_MODEL=<model name>
 ```
 Any server that speaks the OpenAI chat API works: vLLM, LiteLLM, Azure OpenAI, TGI and others. If the endpoint's model can't read images, set `VISION_ENABLED=false`. OCR (if installed) still makes the text in screenshots searchable. `VISION_MODEL` can point at a different, vision-capable model on the same endpoint.
+
+## Running in Docker
+
+The image holds the app, the embedding model and Tesseract with Hebrew, and runs with no Internet access (no Hugging Face downloads, no usage statistics). The LLM is not in the image: it is Ollama on the same computer, or the organization's endpoint. Your `.env` (tokens included) is not copied into the image; it is read when the container starts.
+
+### 1. Build (on a computer with Internet access)
+
+The office PCs are Intel/AMD, so build for `linux/amd64`, also from an Apple-silicon Mac:
+```bash
+docker buildx build --platform linux/amd64 -t alm-chat:1.0.0 --load .
+```
+The image is about 3.7 GB. On an M1 Mac this takes a while (the amd64 build runs under emulation), and so does running it there: test it on the target PC.
+If the build hangs at `load metadata for docker.io/library/python...`, Docker's login helper is stuck; build with an empty config, since the base image is public: `DOCKER_CONFIG=$(mktemp -d) docker buildx build ...` (macOS: also link `~/.docker/cli-plugins` into that folder).
+
+### 2. Push to Artifactory
+
+Ask IT for the Docker repository's address and how to log in (usually your user and an Artifactory identity token). Then:
+```bash
+docker login artifactory.example.co.il
+docker tag alm-chat:1.0.0 artifactory.example.co.il/docker-local/alm-chat:1.0.0
+docker push artifactory.example.co.il/docker-local/alm-chat:1.0.0
+```
+Replace `artifactory.example.co.il/docker-local` with your repository. Use a new tag (`1.0.1`, …) for each release instead of overwriting one.
+
+Without Artifactory, move the image as a file instead:
+```bash
+docker save alm-chat:1.0.0 -o alm-chat-1.0.0.tar          # on the build computer
+docker load -i alm-chat-1.0.0.tar                          # on the target computer
+```
+
+### 3. Run (on the target computer)
+
+You need Docker Desktop, plus Ollama with the model (`ollama pull gemma3:4b`) unless you use the organization's endpoint. Put `docker-compose.yml` and a `.env` (copied from `.env.example`) in one folder. When the image comes from Artifactory, add to `.env`:
+```
+ALM_CHAT_IMAGE=artifactory.example.co.il/docker-local/alm-chat:1.0.0
+```
+Then:
+```bash
+docker compose up -d
+```
+Open http://localhost:8501. Uploaded documents, the index and the image descriptions are kept in the `alm-chat-data` volume, so they survive restarts and upgrades. To upgrade, change the tag in `.env`, then run `docker compose pull && docker compose up -d`.
+
+Useful commands:
+```bash
+docker compose logs -f alm-chat                              # logs
+docker compose exec alm-chat python ingest.py --confluence   # sync Confluence from the command line
+```
+
+Notes:
+- `LLM_BASE_URL` must not be `localhost` inside Docker (that is the container itself). Leave it unset for Ollama on the same computer, or set the organization's endpoint.
+- For an organizational CA certificate (internal Confluence over HTTPS), mount it, for example `- ./org-ca.pem:/certs/org-ca.pem:ro` under `volumes`, and set `CONFLUENCE_VERIFY_SSL=/certs/org-ca.pem`.
+- Memory: give the container at least 4 GB, 6 GB if you run `ingest.py` with `docker compose exec` while the app is open (each process loads its own copy of the embedding model). On Docker Desktop, set it under Settings → Resources.
+- The port is open to this computer only (`127.0.0.1:8501`). To let others on the network use it, change it to `"8501:8501"` in `docker-compose.yml`.
+- The image is built for the embedding model in `EMBEDDING_MODEL` (default `microsoft/harrier-oss-v1-0.6b`). For another model, build with `--build-arg EMBEDDING_MODEL=<model>` and set the same value in `.env`.
 
 ## Evaluation
 

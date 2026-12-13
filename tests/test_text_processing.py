@@ -105,6 +105,25 @@ class LoadAndChunkTest(unittest.TestCase):
         self.assertTrue(all(c.text.startswith("## סעיף ארוך") for c in chunks))
         self.assertTrue(all(len(c.text) <= 650 for c in chunks))
 
+    def test_hash_lines_in_code_blocks_are_not_headings(self):
+        code = "```\n# project key\nsonar.projectKey=demo\n# sources\nsonar.sources=src\n```"
+        markdown = f"# מסמך\n\n## הגדרת קובץ\n\nצור קובץ:\n\n{code}\n\n## סעיף הבא\n\nטקסט."
+        chunks = chunk_markdown(markdown, "מסמך")
+        setup = next(c for c in chunks if "sonar.projectKey" in c.text)
+        self.assertIn("sonar.sources=src", setup.text)
+        self.assertFalse(any("project key" in c.section or "sources" in c.section for c in chunks))
+
+    def test_short_section_is_not_merged_into_the_next_topic(self):
+        steps = "1. לחץ על Create a local project.\n2. הזן שם ומזהה.\n3. הגדר main."
+        markdown = (
+            "# מסמך\n\n## מדריך\n\n### הקמת פרויקט\n\n#### אפשרות א\n\n" + "צעד ארוך. " * 40
+            + f"\n\n#### אפשרות ב\n\n{steps}\n\n### הגדרת קובץ\n\n" + "פרטים. " * 30
+        )
+        chunks = chunk_markdown(markdown, "מסמך")
+        option_b = next(c for c in chunks if "local project" in c.text)
+        self.assertEqual(option_b.section, "מדריך > הקמת פרויקט")
+        self.assertNotIn("הגדרת קובץ", option_b.text)
+
 
 if __name__ == "__main__":
     unittest.main()

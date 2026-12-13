@@ -1,0 +1,29 @@
+# Run ALM Chat:  docker compose up -d   →  http://localhost:8501
+#
+# Settings come from .env (copy .env.example). In the container KB_DIR, DEVICE and
+# the Hugging Face cache are fixed by the image, and LLM_BASE_URL defaults to
+# Ollama on this computer; set it in .env for an organizational endpoint.
+#
+# For an image pulled from Artifactory, set ALM_CHAT_IMAGE in .env, e.g.
+#   ALM_CHAT_IMAGE=artifactory.example.co.il/docker-local/alm-chat:1.0.0
+
+services:
+  alm-chat:
+    image: ${ALM_CHAT_IMAGE:-alm-chat:1.0.0}
+    build: .
+    container_name: alm-chat
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8501:8501"   # this computer only; use "8501:8501" to open it to the network
+    env_file: .env   # required: copy .env.example to .env first
+    environment:
+      KB_DIR: /data/knowledge_base
+      DEVICE: cpu
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach Ollama on the host (needed on Linux)
+    volumes:
+      - alm-chat-data:/data   # uploaded files, the index and image descriptions survive upgrades
+
+volumes:
+  alm-chat-data:
