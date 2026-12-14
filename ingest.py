@@ -15,7 +15,7 @@ from .env); run it on a schedule (cron) to keep the knowledge base current.
 import argparse
 from pathlib import Path
 
-from rag.config import Settings
+from rag.config import load_settings
 from rag.loaders import SUPPORTED_EXTENSIONS
 from rag.pipeline import Assistant
 
@@ -28,7 +28,7 @@ def main():
                         help="sync Confluence space keys / page URLs (default: CONFLUENCE_SOURCES)")
     args = parser.parse_args()
 
-    assistant = Assistant(Settings())
+    assistant = Assistant(load_settings())
     if args.reindex:
         count = assistant.kb.reindex_missing(
             llm=assistant.precise_llm, progress=lambda message, fraction: print(message)

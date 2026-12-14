@@ -1,7 +1,8 @@
-# Only app.py, ingest.py, rag/ and requirements.txt go into the image.
+# Only app.py, ingest.py, rag/, the Streamlit theme and requirements.txt go into the image.
 *
 !app.py
 !ingest.py
 !requirements.txt
 !rag/
+!.streamlit/config.toml
 rag/**/__pycache__

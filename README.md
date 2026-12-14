@@ -4,8 +4,9 @@ ALM Chat is a retrieval-augmented assistant that answers technical-support quest
 
 ## What it does
 
+- **Chat for everyone, admin page for the knowledge base.** Users only ask questions. An administrator (password, `ADMIN_PASSWORD`) adds and removes documents, connects and syncs Confluence, and changes the LLM endpoint and search options, all from the app. See [The admin page](#the-admin-page).
 - **Persistent knowledge base.** Upload documents once (PDF, Word, HTML, Markdown, text, images) and they stay. Re-uploading the same file is detected and skipped, and documents can be removed one by one.
-- **Confluence sync.** Sync whole spaces, or a page with all its sub-pages, from Confluence Cloud or Server / Data Center. New pages are added, edited pages are re-indexed, and deleted pages are removed. Answers link back to the page. Sync from the sidebar, or on a schedule with `python ingest.py --confluence`.
+- **Confluence sync.** Sync whole spaces, or a page with all its sub-pages, from Confluence Cloud or Server / Data Center. New pages are added, edited pages are re-indexed, and deleted pages are removed. Answers link back to the page. Sync from the admin page, or on a schedule with `python ingest.py --confluence`.
 - **Images are part of the knowledge.** Screenshots in Confluence pages, Word files and PDFs (and uploaded image files) are read at indexing time:
   - Tesseract OCR reads the exact text, such as error codes and dialog messages. It is optional and used when installed.
   - A vision model describes what the image shows.
@@ -66,7 +67,7 @@ question ─► llm.rewrite_question ─► retrieval.py ───────�
    pip install -r requirements.txt
    ollama pull gemma3:4b
    ```
-3. Optional: `cp .env.example .env` and edit. The defaults work with local Ollama.
+3. `cp .env.example .env` and set `ADMIN_PASSWORD` (the admin page stays locked without it). The other defaults work with local Ollama.
 4. Run:
    ```bash
    streamlit run app.py
@@ -80,7 +81,7 @@ python ingest.py path/to/folder
 
 ### Reading text in images (optional, recommended)
 
-Small vision models misread Hebrew and error codes in screenshots, and OCR doesn't. Install Tesseract with the Hebrew model, then restart the app. The sidebar's Configuration shows `OCR (heb+eng)` when it is found.
+Small vision models misread Hebrew and error codes in screenshots, and OCR doesn't. Install Tesseract with the Hebrew model, then restart the app. The admin page's System tab shows `OCR (heb+eng)` when it is found.
 ```bash
 brew install tesseract
 curl -L -o "$(brew --prefix)/share/tessdata/heb.traineddata" https://github.com/tesseract-ocr/tessdata_best/raw/main/heb.traineddata
@@ -94,14 +95,14 @@ On Debian/Ubuntu (and in a Docker image) it is `apt-get install tesseract-ocr te
    - **Server / Data Center:** in your profile → Personal Access Tokens.
 
    The token sees exactly what your user sees.
-2. In `.env`:
+2. On the admin page, open the **Confluence** tab, fill in the connection, click **Test connection** and then **Save**. Or set it in `.env` (and restart):
    ```
    CONFLUENCE_URL=https://<site>.atlassian.net/wiki     # Server: https://confluence.<org>
    CONFLUENCE_USERNAME=<your e-mail>                     # Server: leave empty
    CONFLUENCE_TOKEN=<token>
    CONFLUENCE_SOURCES=IT,https://<site>.atlassian.net/wiki/spaces/OPS/pages/123/Runbooks
    ```
-3. Restart the app. In the sidebar, open the **🔗 Confluence** tab and click **Sync**.
+3. In the same tab, list the spaces or page URLs and click **Sync now**.
 
    Sources are space keys, or page URLs (the page and all its sub-pages). Running Sync again only processes pages whose version changed.
 4. To keep the knowledge base current without the UI, run this on a schedule (cron, Windows Task Scheduler):
@@ -111,6 +112,19 @@ On Debian/Ubuntu (and in a Docker image) it is `apt-get install tesseract-ocr te
 
 Inside an organization with its own certificate authority, set `CONFLUENCE_VERIFY_SSL` to the CA file's path. Images are downloaded only from the Confluence host itself, so the token is never sent anywhere else.
 
+## The admin page
+
+The **Admin** page (top of the app) is where the knowledge base is managed. Sign in with `ADMIN_PASSWORD` from `.env`; without it the page stays locked. After 5 wrong passwords, sign-in is blocked for 5 minutes.
+
+- **Documents:** upload files, filter the list, select rows and remove them, and re-index after changing the embedding model.
+- **Confluence:** the connection (URL, user, token, SSL), a connection test, and syncing spaces or page trees.
+- **Model & search:** the LLM endpoint, model, API key and temperature (with a test of the endpoint), image reading, passages per answer, keyword and bilingual search, and the suggested questions on the chat screen.
+- **System:** the current configuration, and which settings were changed in the app.
+
+What the admin changes is saved in `<KB_DIR>/settings.json` (in Docker: the `alm-chat-data` volume) and applies at once, without a restart. Only changed values are saved, so the rest keeps following `.env`; **Reset to the .env values** on the System tab drops them all. The file can hold tokens, so it is readable by its owner only. Models, device and storage stay in `.env`.
+
+The app has no HTTPS of its own: when you open it to the network, put it behind the organization's reverse proxy (HTTPS) so the password isn't sent in clear text.
+
 ## Choosing models for your hardware
 
 | | Laptop (8–16 GB) | GPU server (24–48 GB) | Large GPU (80 GB+) |
@@ -119,7 +133,7 @@ Inside an organization with its own certificate authority, set `CONFLUENCE_VERIF
 | `RERANKER_MODEL` | `Qwen/Qwen3-Reranker-0.6B` | `Qwen/Qwen3-Reranker-4B` | `Qwen/Qwen3-Reranker-8B` |
 | `LLM_MODEL` (local) | `gemma3:4b` | Gemma 4 12B/26B | Gemma 4 31B, or the organization's endpoint |
 
-After changing `EMBEDDING_MODEL`, re-index (sidebar button or `python ingest.py --reindex`). The original files are kept in `knowledge_base/files/`, so nothing has to be uploaded again. Pick between candidate models by running the evaluation on your own documents.
+After changing `EMBEDDING_MODEL`, re-index (admin page, Documents tab, or `python ingest.py --reindex`). The original files are kept in `knowledge_base/files/`, so nothing has to be uploaded again. Pick between candidate models by running the evaluation on your own documents.
 
 ## Moving to an organizational LLM endpoint
 

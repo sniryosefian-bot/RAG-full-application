@@ -49,9 +49,7 @@ class KnowledgeBase:
         self.files_dir.mkdir(parents=True, exist_ok=True)
         self.images_dir = self.root / "images"
         self.images_dir.mkdir(exist_ok=True)
-        self.describer = (
-            ImageDescriber(settings, self.root / "image_descriptions.json") if settings.image_descriptions else None
-        )
+        self.describer = self._describer(settings)
         self.registry_path = self.root / "registry.json"
         self.client = chromadb.PersistentClient(path=str(self.root / "chroma"))
         self.collection = self.client.get_or_create_collection(
@@ -61,6 +59,16 @@ class KnowledgeBase:
         )
         self._lock = threading.Lock()
         self._chunk_cache = None  # (ids, documents, metadatas, bm25)
+
+    def _describer(self, settings):
+        if not settings.image_descriptions:
+            return None
+        return ImageDescriber(settings, self.root / "image_descriptions.json")
+
+    def apply_settings(self, settings):
+        """New LLM / vision settings for the next documents (the index and storage stay)."""
+        self.settings = settings
+        self.describer = self._describer(settings)
 
     # ------------------------------------------------------------ registry
 

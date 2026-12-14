@@ -35,6 +35,7 @@ RUN python -c "import sys; from huggingface_hub import snapshot_download; [snaps
 
 COPY app.py ingest.py ./
 COPY rag/ rag/
+COPY .streamlit/config.toml .streamlit/config.toml
 
 # Run as a regular user; the knowledge base lives in a volume at /data.
 RUN useradd --create-home --uid 10001 app \

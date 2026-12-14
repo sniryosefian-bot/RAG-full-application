@@ -41,6 +41,17 @@ class Assistant:
         passages = self.retriever.search(queries)
         return Answer(queries, passages, stream_answer(self.llm, question, passages, history, queries[0]))
 
+    def apply_settings(self, settings):
+        """
+        Use changed settings (LLM endpoint, Confluence, search options) right away,
+        without reloading the local models. Embedding / reranker changes need a restart.
+        """
+        self.settings = settings
+        self.kb.apply_settings(settings)
+        self.retriever.settings = settings
+        self.llm = make_llm(settings)
+        self.precise_llm = make_llm(settings, temperature=0)
+
     def add_file(self, path, filename, progress=None):
         return self.kb.add_file(path, filename, llm=self.precise_llm, progress=progress)
 

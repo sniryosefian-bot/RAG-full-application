@@ -1,0 +1,23 @@
+# ALM Chat look: a light, corporate theme, without Streamlit's developer menu.
+
+[client]
+toolbarMode = "minimal"   # no "Deploy" button or developer options
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#1F4E8C"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F6FA"
+textColor = "#13203A"
+borderColor = "#E3E8EF"
+showWidgetBorder = true
+baseRadius = "0.6rem"
+font = "sans-serif"
+codeFont = "monospace"
+
+[theme.sidebar]
+backgroundColor = "#F6F8FB"
+secondaryBackgroundColor = "#FFFFFF"
